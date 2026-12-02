@@ -442,7 +442,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <div id="view3d"></div>
         <div class="chips" aria-label="Live measurements">
           <div class="chip">Outer R <b><span id="v-outer">2.00</span> <span class="u">in</span></b></div>
+          <div class="chip">Tip to tip <b id="r-span">—</b></div>
           <div class="chip">Apex <b id="r-apex">—</b></div>
+          <div class="chip" id="r-overall-wrap" hidden>With sheet <b id="r-overall">—</b></div>
           <div class="chip" id="r-bend-wrap" hidden>Ridge <b id="r-bend">—</b></div>
           <div class="chip" id="r-gap-wrap" hidden>Gap <b id="r-gap">—</b></div>
         </div>
@@ -473,6 +475,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           <button type="button" class="on" role="tab" data-sheet="shape" aria-selected="true">Shape</button>
           <button type="button" role="tab" data-sheet="material" aria-selected="false">Material <span id="materialBadge" class="pro-badge" hidden>PRO</span></button>
           <button type="button" role="tab" data-sheet="lift" aria-selected="false">Lift <span id="liftBadge" class="pro-badge" hidden>PRO</span></button>
+          <button type="button" role="tab" data-sheet="measure" aria-selected="false">Measure</button>
           <button type="button" role="tab" data-sheet="export" aria-selected="false">Export</button>
         </div>
         <div class="sheet-body">
@@ -510,21 +513,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 <span class="num"><input type="number" id="n-height" min="0" step="0.05" value="1.50" aria-label="Apex height exact"><span class="u">in</span></span>
               </div>
             </div>
-            <p class="struts">Outer strut <b id="r-so">—</b> · Inner strut <b id="r-si">—</b></p>
-            <details class="more">
-              <summary>More shape</summary>
-              <div class="ctrl-row">
-                <div class="ctrl-line">
-                  <label for="rot">Rotation <span id="v-rot" class="sr-only">0</span></label>
-                  <input type="range" id="rot" min="0" max="360" step="1" value="0">
-                  <span class="num"><input type="number" id="n-rot" min="0" max="360" step="1" value="0" aria-label="Rotation in degrees exact"><span>°</span></span>
-                </div>
-              </div>
-              <div class="ctrl-row">
+            <div class="ctrl-row">
+              <div class="ctrl-line">
                 <label for="n-totalH">Tip to tip</label>
-                <span class="num" style="width:100%"><input type="number" id="n-totalH" min="0.1" step="0.1" placeholder="Set overall size" aria-label="Total height tip to tip"><span class="u">in</span></span>
+                <span class="num" style="grid-column:2 / -1"><input type="number" id="n-totalH" min="0.1" step="0.1" value="3.80" aria-label="Total height tip to tip" title="Vertical span of the star on the wall. Typing a size sets the outer radius."><span class="u">in</span></span>
               </div>
-            </details>
+            </div>
+            <p class="struts" id="heightNote">Wall to apex is the stand-off. Tip to tip is the silhouette.</p>
+            <p class="struts">Outer strut <b id="r-so">—</b> · Inner strut <b id="r-si">—</b></p>
           </div>
 
           <div class="sheet-panel" id="panel-material" data-panel="material">
@@ -552,7 +548,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
               </div>
               <div id="ctrl-k">
                 <div class="ctrl-line">
-                  <label for="kfactor">K-factor</label>
+                  <label for="kfactor" title="Where the neutral axis sits in the thickness. 0.44 is a typical air bend in mild steel. A higher K means less length is removed for the bend.">K-factor</label>
                   <input type="range" id="kfactor" min="0.2" max="0.5" step="0.01" value="0.44">
                   <span class="num"><span id="v-k">0.44</span></span>
                 </div>
@@ -567,6 +563,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 </div>
                 <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="radiusFollows" checked> Radius matches thickness</label>
               </div>
+              <p class="hint-line">Bend deduction is the length taken out of the flat pattern so the outside size stays true after the fold.</p>
               <div class="result-card" id="materialReadout"></div>
             </div>
           </div>
@@ -580,6 +577,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 <span class="num"><input type="number" id="n-lift" min="0" step="0.01" value="0.00" aria-label="Inner point lift exact"><span class="u">in</span></span>
               </div>
             </div>
+          </div>
+
+          <div class="sheet-panel" id="panel-measure" data-panel="measure">
+            <p class="hint-line">Every length and angle for this star, in the current units. Click a point on the star for a distance or an angle between points.</p>
+            <div id="measureList" aria-live="polite"></div>
           </div>
 
           <div class="sheet-panel" id="panel-export" data-panel="export">
@@ -825,7 +827,11 @@ function strutInfo(){
   return {so,si,angO,angI};
 }
 
-const angBetween=(a,b)=>Math.acos(Math.max(-1,Math.min(1,a.dot(b)/(a.length()*b.length()))))*180/Math.PI;
+const angBetween=(a,b)=>{
+  const la=a.length(), lb=b.length();
+  if(!(la>1e-12)||!(lb>1e-12)) return 0;
+  return Math.acos(Math.max(-1,Math.min(1,a.dot(b)/(la*lb))))*180/Math.PI;
+};
 
 // world positions (ground plane XZ, apex +Y) for measurement —
 // includes Z (apex) plus every tip A,B,C... in one flat list.
@@ -882,6 +888,7 @@ function wedgeGeometry(){
   const ang2=(P,A,Bp)=>{
     const v1={x:A.x-P.x,y:A.y-P.y}, v2={x:Bp.x-P.x,y:Bp.y-P.y};
     const d=v1.x*v2.x+v1.y*v2.y, l1=Math.hypot(v1.x,v1.y), l2=Math.hypot(v2.x,v2.y);
+    if(!(l1>1e-12)||!(l2>1e-12)) return 0;
     return Math.acos(Math.max(-1,Math.min(1,d/(l1*l2))))*180/Math.PI;
   };
 
@@ -1113,6 +1120,7 @@ function build2D(){
     svg.appendChild(line(cx,cy,X,Y,col,1,'4 3'));
     // label at ~60% along the strut
     const lx=cx+(X-cx)*0.58, ly=cy+(Y-cy)*0.58;
+    if(Math.hypot(X-cx,Y-cy)<48) return;
     const t1=document.createElementNS(SVGNS,'text');
     t1.setAttribute('x',lx); t1.setAttribute('y',ly-6);
     t1.setAttribute('fill', i%2===0?'#ffb000':'#aab4c0'); t1.setAttribute('font-size','8.5');
@@ -1136,6 +1144,7 @@ function build2D(){
     const ax=cx+a.x*scale, ay=cy-a.y*scale;
     const bx=cx+b.x*scale, by=cy-b.y*scale;
     const mx=(ax+bx)/2, my=(ay+by)/2;
+    if(Math.hypot(bx-ax,by-ay)<36) continue;
     // offset label outward from the star center along the edge midpoint direction
     const ex=mx-cx, ey=my-cy, el=Math.hypot(ex,ey)||1;
     const lx=mx+(ex/el)*12, ly=my+(ey/el)*12;
@@ -1567,12 +1576,58 @@ function resize3D(){
 }
 
 // ---- readouts --------------------------------------------------
+function showLen(inches){
+  if(!isFinite(inches)) return '—';
+  return (inches*UNIT_PER_INCH[S.unit]).toFixed(2)+' '+S.unit;
+}
+function footprintInches(){
+  const v=starVerts(S.points,S.outer,S.inner,S.rot);
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  v.forEach(p=>{minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+  return {w:maxX-minX, h:maxY-minY};
+}
+function occupiedHeightInches(){
+  let maxY=0, minY=0;
+  try{
+    allWorldPts().forEach(p=>{
+      if(!isFinite(p.v.y)) return;
+      maxY=Math.max(maxY,p.v.y); minY=Math.min(minY,p.v.y);
+    });
+    const T=S.thickness||0;
+    if(T>1e-9 && window.StarGeo && StarGeo.slabTriangles){
+      const plain=allWorldPts().map(p=>({x:p.v.x,y:p.v.y,z:p.v.z}));
+      StarGeo.slabTriangles(plain, T).forEach(tri=>tri.forEach(q=>{
+        if(!isFinite(q.y)) return;
+        maxY=Math.max(maxY,q.y); minY=Math.min(minY,q.y);
+      }));
+    }
+  }catch(err){}
+  return {span:maxY-minY, top:maxY, bottom:minY};
+}
 function updateReadout(){
   const u=S.unit, m=UNIT_PER_INCH[u];
   const {so,si}=strutInfo();
-  $('r-so').textContent=(so*m).toFixed(2)+' '+u;
-  $('r-si').textContent=(si*m).toFixed(2)+' '+u;
-  $('r-apex').textContent=(S.height*m).toFixed(2)+' '+u;
+  $('r-so').textContent=showLen(so);
+  $('r-si').textContent=showLen(si);
+  $('r-apex').textContent=showLen(S.height);
+  const span=totalHeightInches();
+  if($('r-span')) $('r-span').textContent=showLen(span);
+  const occ=occupiedHeightInches();
+  const wrap=$('r-overall-wrap');
+  if(wrap){
+    const show=(S.thickness||0)>1e-9 && isFinite(occ.span);
+    wrap.hidden=!show;
+    if(show && $('r-overall')) $('r-overall').textContent=showLen(occ.span);
+  }
+  const note=$('heightNote');
+  if(note){
+    const fp=footprintInches();
+    let text='Silhouette '+showLen(fp.w)+' wide × '+showLen(fp.h)+' tall. Wall to apex '+showLen(S.height)+'.';
+    if((S.thickness||0)>1e-9) text+=' With the sheet, the part occupies '+showLen(occ.span)+' from the back of the metal to the outside apex.';
+    if((S.innerLift||0)>1e-9) text+=' Valleys sit '+showLen(S.innerLift)+' off the wall.';
+    note.textContent=text;
+  }
+  renderMeasurements();
 }
 
 // ---- unit label sync ------------------------------------------
@@ -1589,7 +1644,7 @@ function syncUnitLabels(){
   setBox('n-height',(S.height*m).toFixed(2));
   setBox('n-points',S.points);
   setBox('n-rot',S.rot);
-  setBox('n-totalH',(totalHeightInches()*m).toFixed(2));
+  setBox('n-totalH', isFinite(totalHeightInches()) ? (totalHeightInches()*m).toFixed(2) : '');
 }
 
 // total tip-to-tip height (inches) for current geometry
@@ -1605,15 +1660,90 @@ function outerForTotalHeight(targetIn){
 }
 
 // ---- master refresh -------------------------------------------
-function refresh(){
-  $('v-points').textContent=S.points;
-  $('v-rot').textContent=S.rot;
-  syncUnitLabels();
-  updateReadout();
+let viewQueued=false;
+function drawView(){
   if(S.view==='2d') build2D(); else buildMesh();
   if(scene) rebuildMeasureGrid();
-  // if a point panel is open, recompute it live (hide on dimensional shift is jarring)
+}
+function scheduleView(){
+  if(viewQueued) return;
+  viewQueued=true;
+  requestAnimationFrame(()=>{ viewQueued=false; drawView(); });
+}
+function refresh(){
+  $('v-points').textContent=S.points;
+  syncUnitLabels();
+  updateReadout();
+  scheduleView();
   if(selection.length) renderSelection();
+}
+function renderMeasurements(){
+  const box=$('measureList');
+  if(!box) return;
+  const rows=[];
+  const add=(group,name,value)=>{ rows.push({group,name,value}); };
+  const fp=footprintInches();
+  const st=strutInfo();
+  const occ=occupiedHeightInches();
+  add('Size','Points', String(S.points));
+  add('Size','Tip to tip', showLen(fp.h));
+  add('Size','Width', showLen(fp.w));
+  add('Size','Outer radius', showLen(S.outer));
+  add('Size','Inner radius', showLen(S.inner));
+  add('Size','Apex height', showLen(S.height));
+  if((S.thickness||0)>1e-9) add('Size','With sheet', showLen(occ.span));
+  if((S.innerLift||0)>1e-9) add('Size','Valley gap', showLen(S.innerLift));
+  add('Struts','Outer strut', showLen(st.so));
+  add('Struts','Outer rise', isFinite(st.angO)?st.angO.toFixed(1)+'°':'—');
+  add('Struts','Inner strut', showLen(st.si));
+  add('Struts','Inner rise', isFinite(st.angI)?st.angI.toFixed(1)+'°':'—');
+  const v=starVerts(S.points,S.outer,S.inner,S.rot);
+  for(let i=0;i<v.length;i++){
+    const a=v[i], b=v[(i+1)%v.length];
+    const yA=(i%2===0)?0:(S.innerLift||0);
+    const yB=((i+1)%2===0)?0:(S.innerLift||0);
+    const len=Math.hypot(b.x-a.x,b.y-a.y,yA-yB);
+    add('Edges','Edge '+(i+1), showLen(len));
+  }
+  try{
+    const w=wedgeGeometry();
+    add('Panel','Ridge Z–C', showLen(w.ZC));
+    add('Panel','Valley edge', showLen(w.ZB));
+    add('Panel','Wall edge', showLen(w.BC));
+    add('Panel','Angle at apex', isFinite(w.angZ)?w.angZ.toFixed(1)+'°':'—');
+    add('Panel','Angle at tip', isFinite(w.angC)?w.angC.toFixed(1)+'°':'—');
+  }catch(err){
+    add('Panel','Pattern','—');
+  }
+  try{
+    const sz=pieceSizesInches();
+    if(isFinite(sz.kiteW)) add('Sheet','One kite', showLen(sz.kiteW)+' × '+showLen(sz.kiteH));
+    if(isFinite(sz.braceW)) add('Sheet','One brace', showLen(sz.braceW)+' × '+showLen(sz.braceH));
+    add('Sheet','Cut list', (sz.n||S.points)+' kites + '+(sz.n||S.points)+' braces');
+  }catch(err){}
+  if(window.StarExtras && typeof StarExtras.materialInfo==='function'){
+    try{
+      const info=StarExtras.materialInfo();
+      if(info && info.a){
+        const ridge=S.joint==='miter' ? info.a.ridge.bevelDeg : info.a.ridge.thetaDeg;
+        const valley=S.joint==='miter' ? info.a.valley.bevelDeg : info.a.valley.thetaDeg;
+        add('Angles', S.joint==='miter'?'Ridge bevel':'Ridge fold', isFinite(ridge)?ridge.toFixed(1)+'°':'—');
+        add('Angles', S.joint==='miter'?'Valley bevel':'Valley fold', isFinite(valley)?valley.toFixed(1)+'°':'—');
+        add('Angles','Face to wall', isFinite(info.a.wallDeg)?info.a.wallDeg.toFixed(1)+'°':'—');
+        if(info.useBend && info.bent && isFinite(info.bent.bd)) add('Angles','Bend deduction', showLen(info.bent.bd));
+      }
+    }catch(err){}
+  }
+  let html='', group='';
+  rows.forEach(r=>{
+    if(r.group!==group){
+      group=r.group;
+      html+='<h3 class="measure-h">'+group+'</h3>';
+    }
+    html+='<div class="measure-row"><span>'+r.name+'</span><b>'+r.value+'</b></div>';
+  });
+  if(!rows.length) html='<p class="empty">Adjust the star to see measurements.</p>';
+  box.innerHTML=html;
 }
 
 // ============================================================
@@ -1630,7 +1760,7 @@ $('inner').oninput=e=>{
   if(S.outer>0)S.ratio=S.inner/S.outer;
   refresh();
 };
-$('rot').oninput=e=>{S.rot=+e.target.value;refresh()};
+if($('rot')) $('rot').oninput=e=>{S.rot=+e.target.value;refresh()};
 $('height').oninput=e=>{S.height=+e.target.value;refresh()};
 
 // ---- number-box inputs (value shown in display units -> store inches) ----
@@ -1660,7 +1790,7 @@ $('n-height').oninput=e=>{
   const m=UNIT_PER_INCH[S.unit]; const inch=Math.max(0,(+e.target.value||0)/m);
   S.height=inch; clampSlider('height',inch); refresh();
 };
-$('n-rot').oninput=e=>{let v=((+e.target.value||0)%360+360)%360; S.rot=v; $('rot').value=v; refresh();};
+if($('n-rot')) $('n-rot').oninput=e=>{let v=((+e.target.value||0)%360+360)%360; S.rot=v; if($('rot')) $('rot').value=v; refresh();};
 $('n-totalH').oninput=e=>{
   const m=UNIT_PER_INCH[S.unit]; const targetIn=(+e.target.value||0)/m; if(targetIn<=0)return;
   const newOuter=outerForTotalHeight(targetIn);
@@ -2198,7 +2328,8 @@ function renderSaved(){
 }
 function syncControls(){
   $('points').value=S.points;$('outer').value=S.outer;$('inner').value=S.inner;
-  $('rot').value=S.rot;$('height').value=S.height;
+  if($('rot')) $('rot').value=S.rot;
+  $('height').value=S.height;
   $('fill').value=S.fill;$('stroke').value=S.stroke;$('unit').value=S.unit;
 }
 $('btnGallery').onclick=openDrawer;
