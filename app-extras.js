@@ -40,7 +40,9 @@
     return !!(ent && ent.productId === PRODUCT_ID && ent.active === true);
   }
   // Flip a flag to false to move that feature into the free tier.
-  const PRO_FEATURES = { extraPaper: true, dxf: true, material: true };
+  // burstPreset false keeps the comic-burst teaser free. freeform true gates
+  // moving the apex and editing individual points.
+  const PRO_FEATURES = { extraPaper: true, dxf: true, material: true, freeform: true, burstPreset: false };
   function featureUnlocked(name) {
     if (!PRO_FEATURES[name]) return true;
     return hasPro();
@@ -860,13 +862,18 @@
     $('n-radius').disabled = locked || !!S.bendRFollows;
     const gapW = $('r-gap-wrap'), bendW = $('r-bend-wrap');
     if (materialOn() && window.StarGeo) {
-      const info = materialInfo();
-      gapW.hidden = !((S.innerLift || 0) > 0);
-      if (!gapW.hidden) $('r-gap').textContent = ((S.innerLift) * m).toFixed(2) + ' ' + S.unit;
-      bendW.hidden = false;
-      const ridge = S.joint === 'miter' ? info.a.ridge.bevelDeg : info.a.ridge.thetaDeg;
-      $('r-bend').textContent = (S.joint === 'miter' ? 'bevel ' : 'bend ') + ridge.toFixed(1) + '°';
-      $('materialReadout').textContent = materialNoteText(info);
+      try {
+        const info = materialInfo();
+        gapW.hidden = !((S.innerLift || 0) > 0);
+        if (!gapW.hidden) $('r-gap').textContent = ((S.innerLift) * m).toFixed(2) + ' ' + S.unit;
+        bendW.hidden = false;
+        const ridge = S.joint === 'miter' ? info.a.ridge.bevelDeg : info.a.ridge.thetaDeg;
+        $('r-bend').textContent = (S.joint === 'miter' ? 'bevel ' : 'bend ') + ridge.toFixed(1) + '°';
+        $('materialReadout').textContent = materialNoteText(info);
+      } catch (err) {
+        if (bendW) bendW.hidden = true;
+        if ($('materialReadout')) $('materialReadout').textContent = 'This outline is not one repeated corner. Each edge is listed under Measure.';
+      }
     } else if (gapW && bendW) {
       gapW.hidden = true;
       bendW.hidden = true;

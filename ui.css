@@ -226,6 +226,23 @@ select:focus, input:focus { border-color: var(--accent); outline: none; }
   min-height: 36px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px;
 }
 .measure-row b { font-family: var(--mono); font-weight: 650; text-align: right; }
+.warn-box {
+  margin: 8px 0; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  background: color-mix(in srgb, var(--danger) 12%, var(--panel-2));
+  color: var(--ink); font-size: 13px; line-height: 1.4;
+}
+.warn-box[hidden] { display: none !important; }
+.ff-handles { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.ff-handle {
+  position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-radius: 50%; border: 2px solid var(--accent); background: color-mix(in srgb, var(--panel) 70%, transparent);
+  pointer-events: auto; touch-action: none; color: var(--ink); font-size: 11px; font-weight: 750;
+}
+.ff-handle.apex { background: var(--accent); color: var(--accent-ink); }
+.ff-handle.on { box-shadow: 0 0 0 2px var(--ink); }
+#shapePresets { flex-wrap: wrap; }
+#shapePresets button { min-width: 72px; }
 .hint { max-width: 68%; }
 .hint {
   position: absolute; left: 12px; right: 68px; bottom: 40px; z-index: 4;

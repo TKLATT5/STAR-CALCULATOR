@@ -11,6 +11,8 @@ await cp('app-extras.js', 'www/app-extras.js');
 await cp('geometry-thick.js', 'www/geometry-thick.js');
 await cp('ui.css', 'www/ui.css');
 await cp('ui.js', 'www/ui.js');
+await cp('freeform.js', 'www/freeform.js');
+await cp('freeform-ui.js', 'www/freeform-ui.js');
 if (!existsSync('native-bridge.js')) {
   throw new Error('native-bridge.js is missing. Run npm run bundle:native first.');
 }
