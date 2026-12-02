@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -8,6 +9,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
   '.png': 'image/png',
 };
 
@@ -141,6 +143,40 @@ async function testWeb(browser, url) {
     note: document.getElementById('proNote').textContent,
   }));
   assert(web.svg, '2D preview did not draw an SVG');
+  const golden = JSON.parse(await readFile(new URL('./golden/default.json', import.meta.url), 'utf8'));
+  const fresh = await page.evaluate(() => {
+    function grab(id) {
+      let out = '';
+      const Orig = window.jspdf.jsPDF;
+      window.jspdf.jsPDF = function (...args) {
+        const doc = new Orig(...args);
+        const real = doc.save.bind(doc);
+        doc.save = function () {
+          out = doc.output();
+          return real.apply(this, arguments);
+        };
+        return doc;
+      };
+      document.getElementById(id).click();
+      window.jspdf.jsPDF = Orig;
+      return out;
+    }
+    return {
+      dxf: window.StarExtras.buildDXF(),
+      letter: grab('btnTemplates'),
+      worksheet: grab('btnWedge'),
+      view: document.body.dataset ? undefined : null,
+      flat: window.S ? window.S.view : (typeof S !== 'undefined' ? S.view : ''),
+    };
+  });
+  const normPdf = (s) => s
+    .replace(/\/CreationDate \(D:[^)]*\)/g, '/CreationDate (D:STABLE)')
+    .replace(/\/ID\s*\[\s*<[^>]+>\s*<[^>]+>\s*\]/g, '/ID [ <STABLE> <STABLE> ]');
+  const sha = (s) => createHash('sha256').update(s).digest('hex');
+  assert(fresh.letter && fresh.worksheet, 'default export did not produce PDF text');
+  assert(sha(fresh.dxf) === golden.dxf, 'default DXF changed: ' + sha(fresh.dxf));
+  assert(sha(normPdf(fresh.letter)) === golden.letter, 'default letter PDF changed: ' + sha(normPdf(fresh.letter)));
+  assert(sha(normPdf(fresh.worksheet)) === golden.worksheet, 'default worksheet PDF changed: ' + sha(normPdf(fresh.worksheet)));
   assert(web.android === false, 'web build was treated as Android');
   assert(web.pro === true, 'web build should keep Pro features unlocked');
   assert(web.proHidden === true, 'web build showed a purchase button');
@@ -295,6 +331,30 @@ async function testWeb(browser, url) {
   });
   assert(phone.h >= 40 && phone.w >= 120, 'slider is hard to grab on a phone: ' + JSON.stringify(phone));
   assert(/in|cm|mm/.test(phone.read) && phone.overflow <= 1, 'readout clipped: ' + JSON.stringify(phone));
+
+  const presets = await page.evaluate(() => {
+    const kept = [{ id: 1700000000000, s: { points: 7, outer: 3, inner: 1.2, rot: 0, unit: 'in', height: 1.5, fill: '#ffb000', stroke: '#e6edf3' } }];
+    localStorage.setItem('starforge.designs', JSON.stringify(kept));
+    renderSaved();
+    const title = document.querySelector('#saved .pname').textContent;
+    document.querySelector('#saved .ren').click();
+    const input = document.querySelector('#saved input');
+    input.value = 'Shop star';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const stored = JSON.parse(localStorage.getItem('starforge.designs'));
+    document.querySelector('#saved .load').click();
+    return {
+      title,
+      name: stored[0] && stored[0].name,
+      points: stored[0] && stored[0].s && stored[0].s.points,
+      outer: stored[0] && stored[0].s && stored[0].s.outer,
+      loaded: S.points,
+    };
+  });
+  assert(/Saved/.test(presets.title), 'old design was not kept: ' + presets.title);
+  assert(presets.name === 'Shop star', 'rename dropped the name: ' + presets.name);
+  assert(presets.points === 7 && presets.outer === 3, 'rename dropped the saved geometry');
+  assert(presets.loaded === 7, 'load did not apply the saved design');
   await page.close();
 }
 
@@ -422,6 +482,7 @@ async function testAndroidFree(browser, url) {
   assert(revoked === false, 'a Play query with no purchase left Pro unlocked');
 
   await page.evaluate(() => sessionStorage.setItem('mockMode', 'owned'));
+  await page.click('[data-sheet="export"]');
   await page.click('#btnPro');
   await page.click('#btnRestore');
   const restored = await page.evaluate(() => window.StarExtras.hasPro());
