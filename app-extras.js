@@ -850,6 +850,8 @@
     const locked = !featureUnlocked('material');
     $('grp-material').classList.toggle('locked', locked);
     $('materialBadge').hidden = !locked;
+    const liftBadge = $('liftBadge');
+    if (liftBadge) liftBadge.hidden = !locked;
     ['thick', 'n-thick', 'lift', 'n-lift', 'gauge', 'kfactor', 'radiusFollows', 'joint-bend', 'joint-miter'].forEach((id) => {
       const el = $(id); if (el) el.disabled = locked;
     });

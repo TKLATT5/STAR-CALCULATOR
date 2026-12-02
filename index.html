@@ -415,527 +415,322 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 
 </script>
-<style>
-  :root{
-    --bg:#0e1116; --panel:#161b22; --panel2:#1c232d; --line:#2a3441;
-    --ink:#e6edf3; --ink-dim:#8b98a8; --accent:#ffb000; --accent-dim:#7a5400;
-    --blue:#4493f8; --grid:#1e2630; --good:#3fb950; --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    background:var(--bg);color:var(--ink);
-    font-family:var(--mono);font-size:13px;
-    display:flex;overflow:hidden;
-  }
-  /* ---------- CONTROL RAIL ---------- */
-  .rail{
-    width:300px;flex-shrink:0;background:var(--panel);
-    border-right:1px solid var(--line);
-    display:flex;flex-direction:column;height:100vh;height:100dvh;
-  }
-  .brand{
-    padding:18px 18px 14px;border-bottom:1px solid var(--line);
-  }
-  .brand h1{
-    font-size:15px;letter-spacing:2px;font-weight:700;
-    display:flex;align-items:center;gap:10px;
-  }
-  .brand .mark{color:var(--accent);font-size:18px}
-  .logo-emblem{
-    width:30px;height:30px;border-radius:6px;flex-shrink:0;
-    background:#000;border:1px solid var(--line);object-fit:contain;
-  }
-  .brand p{color:var(--ink-dim);font-size:10px;letter-spacing:1px;margin-top:4px;text-transform:uppercase}
-  .scroll{overflow-y:auto;flex:1;padding:6px 0}
-  .scroll::-webkit-scrollbar{width:8px}
-  .scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-  .grp{padding:14px 18px;border-bottom:1px solid var(--line)}
-  .grp-title{
-    font-size:10px;letter-spacing:2px;color:var(--ink-dim);
-    text-transform:uppercase;margin-bottom:12px;display:flex;
-    justify-content:space-between;align-items:center;
-  }
-  .ctrl{margin-bottom:14px}
-  .ctrl:last-child{margin-bottom:0}
-  .ctrl label{
-    display:flex;justify-content:space-between;align-items:baseline;
-    margin-bottom:6px;font-size:11px;color:var(--ink-dim);
-  }
-  .ctrl label .val{color:var(--accent);font-weight:600;font-size:12px}
-  input[type=range]{
-    -webkit-appearance:none;width:100%;height:3px;
-    background:var(--line);border-radius:2px;outline:none;
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
-    background:var(--accent);cursor:pointer;border:2px solid var(--bg);
-    box-shadow:0 0 0 1px var(--accent);
-  }
-  input[type=range]::-moz-range-thumb{
-    width:14px;height:14px;border-radius:50%;background:var(--accent);
-    cursor:pointer;border:2px solid var(--bg);
-  }
-  .row{display:flex;gap:8px}
-  .row .ctrl{flex:1}
-  select,input[type=number]{
-    width:100%;background:var(--panel2);border:1px solid var(--line);
-    color:var(--ink);padding:7px 8px;border-radius:5px;font-family:var(--mono);
-    font-size:12px;outline:none;
-  }
-  select:focus,input[type=number]:focus{border-color:var(--accent)}
-  input[type=color]{
-    width:100%;height:32px;background:var(--panel2);border:1px solid var(--line);
-    border-radius:5px;cursor:pointer;padding:2px;
-  }
-  .seg{display:flex;background:var(--panel2);border-radius:6px;padding:3px;gap:3px}
-  .seg button{
-    flex:1;background:transparent;border:none;color:var(--ink-dim);
-    padding:7px;border-radius:4px;cursor:pointer;font-family:var(--mono);
-    font-size:11px;letter-spacing:1px;font-weight:600;transition:.15s;
-  }
-  .seg button.on{background:var(--accent);color:#1a1206}
-  .btn{
-    width:100%;background:var(--panel2);border:1px solid var(--line);
-    color:var(--ink);padding:10px;border-radius:6px;cursor:pointer;
-    font-family:var(--mono);font-size:11px;letter-spacing:1px;font-weight:600;
-    transition:.15s;display:flex;align-items:center;justify-content:center;gap:7px;
-  }
-  .btn:hover{border-color:var(--accent);color:var(--accent)}
-  .btn.primary{background:var(--accent);color:#1a1206;border-color:var(--accent)}
-  .btn.primary:hover{background:#ffc333;color:#1a1206}
-  .btn+.btn{margin-top:8px}
-  .lock{
-    background:none;border:1px solid var(--line);color:var(--ink-dim);
-    width:22px;height:18px;border-radius:4px;cursor:pointer;font-size:10px;
-  }
-  .lock.on{color:var(--accent);border-color:var(--accent-dim)}
-  /* ---------- STAGE ---------- */
-  .stage{flex:1;display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative}
-  .topbar{
-    height:46px;border-bottom:1px solid var(--line);background:var(--panel);
-    display:flex;align-items:center;padding:0 16px;gap:16px;flex-shrink:0;
-  }
-  .topbar .seg{width:200px}
-  .readout{
-    margin-left:auto;display:flex;gap:22px;font-size:11px;color:var(--ink-dim);
-  }
-  .readout b{color:var(--ink);font-weight:600}
-  .canvas-wrap{flex:1;position:relative;overflow:hidden;background:
-    radial-gradient(circle at 50% 40%,#141a22 0%,var(--bg) 70%)}
-  #view2d,#view3d{position:absolute;inset:0;width:100%;height:100%}
-  #view3d{display:none}
-  #view3d canvas{touch-action:none}     /* let touch orbit/pinch instead of scrolling */
-  #view2d{touch-action:manipulation}
-  /* corner full-screen toggle */
-  .fab-full{
-    position:absolute;top:12px;left:12px;z-index:16;
-    width:40px;height:40px;border-radius:10px;
-    background:rgba(22,27,34,.92);border:1px solid var(--line);
-    color:var(--ink);font-size:18px;line-height:1;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .fab-full:hover{border-color:var(--accent-dim)}
-  .fab-full:active{transform:scale(.93)}
-  /* maximized canvas (works on any screen size) */
-  body.viewmax{overflow:hidden}
-  body.viewmax .rail{display:none}
-  body.viewmax .drawer{display:none}
-  body.viewmax .stage{position:fixed;inset:0;z-index:1000;height:100vh;height:100dvh}
-  body.viewmax .canvas-wrap{min-height:0}
-  svg{width:100%;height:100%;display:block}
-  .hint{
-    position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
-    color:var(--ink-dim);font-size:10px;letter-spacing:1px;
-    background:rgba(14,17,22,.8);padding:6px 12px;border-radius:20px;
-    border:1px solid var(--line);pointer-events:none;
-  }
-  /* ---------- GALLERY DRAWER ---------- */
-  .drawer{
-    position:absolute;top:0;right:0;bottom:0;width:280px;background:var(--panel);
-    border-left:1px solid var(--line);transform:translateX(100%);
-    transition:transform .25s ease;z-index:20;display:flex;flex-direction:column;
-  }
-  .drawer.open{transform:translateX(0)}
-  .drawer-head{
-    padding:16px;border-bottom:1px solid var(--line);
-    display:flex;justify-content:space-between;align-items:center;
-  }
-  .drawer-head h3{font-size:12px;letter-spacing:2px}
-  .drawer-head button{background:none;border:none;color:var(--ink-dim);cursor:pointer;font-size:16px}
-  .saved{overflow-y:auto;flex:1;padding:10px}
-  .card{
-    background:var(--panel2);border:1px solid var(--line);border-radius:8px;
-    padding:10px;margin-bottom:10px;cursor:pointer;transition:.15s;
-  }
-  .card:hover{border-color:var(--accent-dim)}
-  .card svg{width:100%;height:90px}
-  .card .meta{display:flex;justify-content:space-between;margin-top:8px;align-items:center}
-  .card .meta span{font-size:10px;color:var(--ink-dim)}
-  .card .meta .del{color:#f85149;font-size:11px;padding:2px 6px}
-  .empty{color:var(--ink-dim);text-align:center;padding:40px 20px;font-size:11px;line-height:1.7}
-  .toast{
-    position:absolute;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
-    background:var(--good);color:#06200f;padding:10px 18px;border-radius:8px;
-    font-size:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:30;
-  }
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  /* ---------- A11Y: keyboard focus ---------- */
-  .seg button:focus-visible,.btn:focus-visible,.lock:focus-visible,
-  select:focus-visible,input:focus-visible,
-  .drawer-head button:focus-visible,#pi-close:focus-visible{
-    outline:2px solid var(--accent);outline-offset:2px;
-  }
-  svg [role="button"]:focus-visible{outline:none}
-  svg .focus-ring{display:none}
-  svg [role="button"]:focus-visible .focus-ring{display:block}
-  /* ---------- RESPONSIVE ---------- */
-  @media (max-width: 820px){
-    html{background:var(--bg)}
-    html,body{height:auto}
-    body{flex-direction:column;min-height:100dvh;min-height:100vh;
-      overflow-x:hidden;overflow-y:auto}
-    .rail{flex:0 0 auto;width:100%;height:auto;max-height:none;
-      border-right:none;border-bottom:1px solid var(--line)}
-    .scroll{overflow:visible;flex:none}            /* controls flow; whole page scrolls */
-    .brand{padding:12px 16px 10px}
-    .grp{padding:10px 16px}                          /* tighter vertical rhythm */
-    .ctrl{margin-bottom:10px}
-    .grp-title{margin-bottom:8px}
-    .stage{flex:1 1 auto;height:auto;min-height:0;display:flex;flex-direction:column}
-    .topbar{flex:0 0 auto;position:sticky;top:0;z-index:6;flex-wrap:wrap;
-      height:auto;padding:8px 12px;row-gap:8px}
-    .topbar .seg{width:auto !important;flex:1 1 110px}
-    .readout{margin-left:0;flex-basis:100%;gap:14px;flex-wrap:wrap}
-    #btnGallery{margin-left:0 !important}
-    .canvas-wrap{flex:1 1 auto;min-height:58vh}       /* taller preview; full-screen for more */
-    .hint{display:none}                              /* floating hint overlaps the small canvas */
-    /* SAVED DESIGNS becomes a normal block UNDER the model */
-    .drawer{position:static;transform:none;flex:0 0 auto;width:100%;height:auto;
-      border-left:none;border-top:1px solid var(--line);display:none;z-index:auto}
-    .drawer.open{display:flex}
-    .saved{max-height:none}
-    /* phone: sliders and the strut/apex readouts have to stay grabbable and readable */
-    input[type=range]{
-      height:44px;background:transparent;margin:0;
-    }
-    input[type=range]::-webkit-slider-runnable-track{
-      height:4px;background:var(--line);border-radius:2px;
-    }
-    input[type=range]::-webkit-slider-thumb{
-      width:28px;height:28px;margin-top:-12px;
-    }
-    input[type=range]::-moz-range-track{
-      height:4px;background:var(--line);border-radius:2px;border:none;
-    }
-    input[type=range]::-moz-range-thumb{width:28px;height:28px}
-    input[type=number],select{min-height:44px;font-size:16px}
-    input[type=number]{width:5.4rem !important}
-    .readout{font-size:14px;line-height:1.35;gap:8px 14px}
-    .readout div{white-space:nowrap}
-    .readout b{font-size:14px}
-    .ctrl label{font-size:13px}
-    .ctrl label .val{font-size:15px}
-  }
-  /* ---------- 1:1 template fit ---------- */
-  .fit-status{font-size:11px;line-height:1.5;color:var(--ink-dim);
-    margin-bottom:8px;padding:8px 10px;border:1px solid var(--line);
-    border-radius:8px;background:var(--panel2)}
-  .fit-status b{color:var(--ink)}
-  .fit-status.ok{border-color:#2ea04355;background:#15271b;color:#9fdcb0}
-  .fit-status.ok b{color:#d6f3df}
-  .fit-status.warn{border-color:#b9890055;background:#2a2113;color:#e8c98a}
-  .fit-rec{font-size:11px;line-height:1.6;color:var(--ink-dim);
-    margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .fit-rec b{color:var(--accent)}
-  .fit-rec button.mini{font-size:10px;padding:3px 10px;border-radius:6px;
-    border:1px solid var(--accent);background:transparent;color:var(--accent);
-    cursor:pointer;font-weight:600}
-  .fit-rec button.mini:hover{background:var(--accent);color:#06121f}
-
-  .rail{padding-top:env(safe-area-inset-top)}
-  .topbar{padding-top:env(safe-area-inset-top)}
-  .pro-note{font-size:10px;line-height:1.45;color:var(--ink-dim);margin-top:8px}
-  .pro-badge{font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid var(--accent-dim);padding:1px 5px;border-radius:4px}
-  #grp-material.locked{opacity:.78}
-  #grp-material input[type=checkbox]{width:auto;accent-color:var(--accent)}
-  .modal-back{position:fixed;inset:0;background:rgba(6,8,12,.72);z-index:40;display:none;align-items:flex-end;justify-content:center;padding:0}
-  .modal-back.open{display:flex}
-  .modal{background:var(--panel);border:1px solid var(--line);width:min(560px,100%);max-height:min(92dvh,780px);overflow:auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}
-  .modal h2{font-size:13px;letter-spacing:1.5px;font-weight:700}
-  .modal p,.modal li{font-size:12px;line-height:1.55;color:var(--ink-dim);margin:0 0 8px}
-  .modal ul{margin:4px 0 10px;padding-left:18px}
-  .modal a{color:var(--accent)}
-  .modal .lic{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
-  .modal .lic b{color:var(--ink);font-weight:700}
-  .policy-frame{width:100%;height:220px;border:1px solid var(--line);border-radius:8px;background:#0e1116;margin:4px 0 8px}
-  .btn[disabled]{opacity:.55;cursor:default}
-  @media (min-width:820px){
-    .modal-back{align-items:center;padding:24px}
-    .modal{border-radius:14px}
-  }
-</style>
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
-  <!-- ============ CONTROL RAIL ============ -->
-  <aside class="rail">
+<div class="app">
+  <header class="appbar">
     <div class="brand">
-      <h1><img class="logo-emblem" src="data:image/png;base64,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" alt="">STAR&nbsp;CALCULATOR</h1>
-      <p>Precision Star Generator</p>
+      <span class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M14 2.2 17.1 10.2 25.6 10.6 18.9 15.7 21.3 23.8 14 19.2 6.7 23.8 9.1 15.7 2.4 10.6 10.9 10.2Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <h1>Star Calculator</h1>
     </div>
-    <div class="scroll">
-      <div class="grp">
-        <div class="grp-title">Geometry</div>
-        <div class="ctrl">
-          <label>Points <span class="val" id="v-points">5</span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="points" min="3" max="24" step="1" value="5" style="flex:1">
-            <input type="number" id="n-points" min="3" max="200" step="1" value="5" style="width:62px">
-          </div>
-        </div>
-        <div class="ctrl">
-          <label>Outer Radius <span class="val"><span id="v-outer">2.00</span> <span class="u">in</span></span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="outer" min="0.5" max="120" step="0.05" value="2" style="flex:1">
-            <input type="number" id="n-outer" min="0.01" step="0.05" value="2.00" style="width:62px">
-          </div>
-        </div>
-        <div class="ctrl">
-          <label>
-            Inner Radius <span class="val"><span id="v-inner">0.80</span> <span class="u">in</span></span>
-          </label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="inner" min="0.1" max="120" step="0.05" value="0.8" style="flex:1">
-            <input type="number" id="n-inner" min="0.01" step="0.05" value="0.80" style="width:62px">
-            <button class="lock" id="ratioLock" title="Lock inner/outer ratio" aria-label="Lock inner to outer radius ratio" aria-pressed="false">🔓</button>
-          </div>
-        </div>
-        <div class="ctrl">
-          <label>Total Height (tip to tip) <span class="val"><span class="u">in</span></span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="number" id="n-totalH" min="0.1" step="0.1" placeholder="type to set size" style="flex:1">
-          </div>
-          <label style="color:var(--ink-dim);font-size:10px;line-height:1.4">Sets outer radius for the current point count. E.g. 60 in = 5 ft.</label>
-        </div>
-        <div class="ctrl">
-          <label>Rotation <span class="val"><span id="v-rot">0</span>°</span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="rot" min="0" max="360" step="1" value="0" style="flex:1">
-            <input type="number" id="n-rot" min="0" max="360" step="1" value="0" style="width:62px">
-          </div>
-        </div>
-      </div>
+    <button class="icon-btn" id="btnSettingsGear" type="button" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3V20.5M3.5 12h2.2M18.3 12H20.5M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/>
+      </svg>
+    </button>
+  </header>
 
-      <div class="grp">
-        <div class="grp-title">Units &amp; Scale</div>
-        <div class="ctrl">
-          <select id="unit">
-            <option value="in">Inches</option>
-            <option value="cm">Centimeters</option>
-            <option value="mm">Millimeters</option>
-          </select>
+  <div class="workspace">
+    <section class="stage" aria-label="Star preview">
+      <div class="canvas-wrap">
+        <div id="view2d"></div>
+        <div id="view3d"></div>
+        <div class="chips" aria-label="Live measurements">
+          <div class="chip">Outer R <b><span id="v-outer">2.00</span> <span class="u">in</span></b></div>
+          <div class="chip">Apex <b id="r-apex">—</b></div>
+          <div class="chip" id="r-bend-wrap" hidden>Ridge <b id="r-bend">—</b></div>
+          <div class="chip" id="r-gap-wrap" hidden>Gap <b id="r-gap">—</b></div>
+        </div>
+        <div class="viewtools">
+          <button id="tab3d" class="on" type="button" aria-label="3D view">3D</button>
+          <button id="tab2d" type="button" aria-label="2D view">2D</button>
+          <button id="btnTop" type="button" aria-label="Top-down view">Top</button>
+          <button id="btnCamReset" type="button" aria-label="Reset view">↺</button>
+          <button id="btnFull" class="fab-full" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+          <button id="btnAbout" type="button" aria-label="About Star Calculator">i</button>
+        </div>
+        <div class="grid-note" id="gridNote">Grid 1 in</div>
+        <div class="hint" id="hint">The star lies on the grid · drag to orbit · pinch to zoom</div>
+        <div id="ptInfo" style="display:none">
+          <div class="modal-head">
+            <b id="pi-title" style="color:var(--accent)">POINT</b>
+            <button id="pi-close" type="button" class="icon-btn" aria-label="Close measurement panel">✕</button>
+          </div>
+          <div id="pi-body"></div>
         </div>
       </div>
+    </section>
 
-      <div class="grp" id="grp3d" style="display:none">
-        <div class="grp-title">Raised Center</div>
-        <div class="ctrl">
-          <label>Apex Height <span class="val"><span id="v-height">1.50</span> <span class="u">in</span></span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="height" min="0" max="60" step="0.05" value="1.5" style="flex:1">
-            <input type="number" id="n-height" min="0" step="0.05" value="1.50" style="width:62px">
+    <div class="dock">
+      <section class="sheet" id="sheet" aria-label="Controls">
+        <div class="sheet-handle" id="sheetHandle" role="separator" aria-orientation="horizontal" aria-label="Drag to resize controls"></div>
+        <div class="sheet-tabs" role="tablist">
+          <button type="button" class="on" role="tab" data-sheet="shape" aria-selected="true">Shape</button>
+          <button type="button" role="tab" data-sheet="material" aria-selected="false">Material <span id="materialBadge" class="pro-badge" hidden>PRO</span></button>
+          <button type="button" role="tab" data-sheet="lift" aria-selected="false">Lift <span id="liftBadge" class="pro-badge" hidden>PRO</span></button>
+          <button type="button" role="tab" data-sheet="export" aria-selected="false">Export</button>
+        </div>
+        <div class="sheet-body">
+          <div class="sheet-panel on" id="panel-shape" data-panel="shape">
+            <div class="ctrl-row">
+              <div class="ctrl-line">
+                <label for="points">Points <span id="v-points" class="sr-only">5</span></label>
+                <input type="range" id="points" min="3" max="24" step="1" value="5">
+                <span class="num"><input type="number" id="n-points" min="3" max="200" step="1" value="5" aria-label="Number of points exact"></span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-line">
+                <label for="outer">Outer radius</label>
+                <input type="range" id="outer" min="0.5" max="120" step="0.05" value="2">
+                <span class="num"><input type="number" id="n-outer" min="0.01" step="0.05" value="2.00" aria-label="Outer radius exact"><span class="u">in</span></span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-line">
+                <label for="inner">Inner radius <span id="v-inner" class="sr-only">0.80</span></label>
+                <input type="range" id="inner" min="0.1" max="120" step="0.05" value="0.8">
+                <span class="num">
+                  <input type="number" id="n-inner" min="0.01" step="0.05" value="0.80" aria-label="Inner radius exact">
+                  <span class="u">in</span>
+                  <button class="lock" id="ratioLock" type="button" title="Lock inner/outer ratio" aria-label="Lock inner to outer radius ratio" aria-pressed="false">🔓</button>
+                </span>
+              </div>
+            </div>
+            <div id="grp3d" hidden></div>
+            <div class="ctrl-row">
+              <div class="ctrl-line">
+                <label for="height">Apex height <span id="v-height" class="sr-only">1.50</span></label>
+                <input type="range" id="height" min="0" max="60" step="0.05" value="1.5">
+                <span class="num"><input type="number" id="n-height" min="0" step="0.05" value="1.50" aria-label="Apex height exact"><span class="u">in</span></span>
+              </div>
+            </div>
+            <p class="struts">Outer strut <b id="r-so">—</b> · Inner strut <b id="r-si">—</b></p>
+            <details class="more">
+              <summary>More shape</summary>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="rot">Rotation <span id="v-rot" class="sr-only">0</span></label>
+                  <input type="range" id="rot" min="0" max="360" step="1" value="0">
+                  <span class="num"><input type="number" id="n-rot" min="0" max="360" step="1" value="0" aria-label="Rotation in degrees exact"><span>°</span></span>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <label for="n-totalH">Tip to tip</label>
+                <span class="num" style="width:100%"><input type="number" id="n-totalH" min="0.1" step="0.1" placeholder="Set overall size" aria-label="Total height tip to tip"><span class="u">in</span></span>
+              </div>
+            </details>
           </div>
-        </div>
-        <div class="ctrl">
-          <label style="color:var(--ink-dim);font-size:10px;line-height:1.5">
-            Base stays flat · center lifts to apex.<br>Struts run center → each tip.
-          </label>
-        </div>
-      </div>
 
-      <div class="grp">
-        <div class="grp-title">Appearance</div>
-        <div class="row">
-          <div class="ctrl">
-            <label>Fill</label>
-            <input type="color" id="fill" value="#ffb000">
+          <div class="sheet-panel" id="panel-material" data-panel="material">
+            <div id="grp-material">
+              <p class="hint-line">Outside face is the designed surface. Thickness 0 keeps the paper-thin star.</p>
+              <div class="field" style="margin-bottom:12px">
+                <label for="gauge">Material preset</label>
+                <select id="gauge" aria-label="Sheet metal gauge preset">
+                  <option value="custom">Custom / other material</option>
+                </select>
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="thick">Thickness <span id="v-thick" class="sr-only">0.00</span></label>
+                  <input type="range" id="thick" min="0" max="2" step="0.001" value="0">
+                  <span class="num"><input type="number" id="n-thick" min="0" step="0.001" value="0.000" aria-label="Material thickness exact"><span class="u">in</span></span>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:12px">
+                <label id="jointLabel">Joint</label>
+                <div class="seg" id="jointSeg" role="group" aria-labelledby="jointLabel">
+                  <button type="button" id="joint-bend" class="on">Bend</button>
+                  <button type="button" id="joint-miter">Miter</button>
+                </div>
+              </div>
+              <div id="ctrl-k">
+                <div class="ctrl-line">
+                  <label for="kfactor">K-factor</label>
+                  <input type="range" id="kfactor" min="0.2" max="0.5" step="0.01" value="0.44">
+                  <span class="num"><span id="v-k">0.44</span></span>
+                </div>
+              </div>
+              <div id="ctrl-radius">
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="radius">Bend radius <span id="v-radius" class="sr-only">0</span></label>
+                    <input type="range" id="radius" min="0" max="1" step="0.001" value="0">
+                    <span class="num"><input type="number" id="n-radius" min="0" step="0.001" value="0.000" aria-label="Inside bend radius exact"><span class="u">in</span></span>
+                  </div>
+                </div>
+                <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="radiusFollows" checked> Radius matches thickness</label>
+              </div>
+              <div class="result-card" id="materialReadout"></div>
+            </div>
           </div>
-          <div class="ctrl">
-            <label>Stroke</label>
-            <input type="color" id="stroke" value="#e6edf3">
-          </div>
-        </div>
-      </div>
 
-      <div class="grp">
-        <div class="grp-title">Project</div>
-        <div class="ctrl">
-          <input type="text" id="projectName" placeholder="Untitled Star" maxlength="40"
-            style="width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
-                   padding:7px 8px;border-radius:5px;font-family:var(--mono);font-size:12px;outline:none;">
-        </div>
-      </div>
+          <div class="sheet-panel" id="panel-lift" data-panel="lift">
+            <p class="hint-line">Outer points stay on the grid. Raise the valleys so light can spill out behind the star. Zero keeps the flat base.</p>
+            <div class="ctrl-row">
+              <div class="ctrl-line">
+                <label for="lift">Valley lift <span id="v-lift" class="sr-only">0</span></label>
+                <input type="range" id="lift" min="0" max="2" step="0.01" value="0">
+                <span class="num"><input type="number" id="n-lift" min="0" step="0.01" value="0.00" aria-label="Inner point lift exact"><span class="u">in</span></span>
+              </div>
+            </div>
+          </div>
 
-      <div class="grp">
-        <div class="grp-title">Output</div>
-        <button class="btn primary" id="btnWedge">⊞ &nbsp;PRINT WORKSHEET (PDF)</button>
-        <button class="btn" id="btnSVG">↓ &nbsp;EXPORT SVG</button>
-        <button class="btn" id="btnPNG">↓ &nbsp;EXPORT PNG</button>
-        <button class="btn" id="btnSave" style="margin-top:8px">✦ &nbsp;SAVE DESIGN</button>
-      </div>
-      <div class="grp" id="grp-template">
-        <div class="grp-title">1:1 Cut Templates</div>
-        <div class="ctrl">
-          <label for="paper">Paper</label>
-          <select id="paper" aria-label="Template paper size">
-            <option value="letter">Letter 8.5 × 11</option>
-            <option value="a4">A4</option>
-            <option value="tabloid">Tabloid 11 × 17</option>
-            <option value="a3">A3</option>
-          </select>
-        </div>
-        <div class="fit-status" id="fitStatus" aria-live="polite">Checking fit…</div>
-        <div class="fit-rec" id="fitRec" style="display:none"></div>
-        <button class="btn" id="btnTemplates" type="button">🖶 &nbsp;PRINT 1:1 TEMPLATES (PDF)</button>
-        <button class="btn" id="btnDXF" type="button">↓ &nbsp;EXPORT DXF (CNC / LASER)</button>
-        <p class="pro-note" id="proNote"></p>
-        <button class="btn" id="btnPro" type="button" hidden>★ &nbsp;UNLOCK PRO</button>
-      </div>
-      <div class="grp" id="grp-material">
-        <div class="grp-title">Material &amp; light gap <span id="materialBadge" class="pro-badge" hidden>PRO</span></div>
-        <div class="seg" id="jointSeg" style="margin-bottom:10px">
-          <button type="button" id="joint-bend" class="on">BEND</button>
-          <button type="button" id="joint-miter">MITER</button>
-        </div>
-        <div class="ctrl">
-          <label>Thickness <span class="val"><span id="v-thick">0.00</span> <span class="u">in</span></span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="thick" min="0" max="2" step="0.001" value="0" style="flex:1" aria-label="Material thickness">
-            <input type="number" id="n-thick" min="0" step="0.001" value="0.00" style="width:72px" aria-label="Material thickness exact">
+          <div class="sheet-panel" id="panel-export" data-panel="export">
+            <div class="field" style="margin-bottom:10px">
+              <label for="projectName">Project name</label>
+              <input type="text" id="projectName" placeholder="Untitled Star" maxlength="40">
+            </div>
+            <div class="field" style="margin-bottom:10px">
+              <label for="paper">Template paper</label>
+              <select id="paper" aria-label="Template paper size">
+                <option value="letter">Letter 8.5 × 11</option>
+                <option value="a4">A4</option>
+                <option value="tabloid">Tabloid 11 × 17</option>
+                <option value="a3">A3</option>
+              </select>
+            </div>
+            <div class="fit-status" id="fitStatus" aria-live="polite">Checking fit…</div>
+            <div class="fit-rec" id="fitRec" style="display:none"></div>
+            <button class="btn primary" id="btnTemplates" type="button">Print 1:1 templates</button>
+            <button class="btn" id="btnWedge" type="button">Print worksheet</button>
+            <button class="btn" id="btnSVG" type="button">Export SVG</button>
+            <button class="btn" id="btnPNG" type="button">Export PNG</button>
+            <button class="btn" id="btnDXF" type="button">Export DXF</button>
+            <p class="hint-line" id="proNote"></p>
+            <button class="btn" id="btnPro" type="button" hidden>Unlock Pro</button>
           </div>
         </div>
-        <div class="ctrl">
-          <label for="gauge">Sheet preset</label>
-          <select id="gauge" aria-label="Sheet metal gauge preset">
-            <option value="custom">Custom / other material</option>
-          </select>
-        </div>
-        <div class="ctrl" id="ctrl-radius">
-          <label>Inside bend radius <span class="val"><span id="v-radius">0.00</span> <span class="u">in</span></span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="radius" min="0" max="1" step="0.001" value="0" style="flex:1" aria-label="Inside bend radius">
-            <input type="number" id="n-radius" min="0" step="0.001" value="0.00" style="width:72px" aria-label="Inside bend radius exact">
-          </div>
-          <label style="margin-top:6px;justify-content:flex-start;gap:6px"><input type="checkbox" id="radiusFollows" checked> Radius = thickness</label>
-        </div>
-        <div class="ctrl" id="ctrl-k">
-          <label>K-factor <span class="val" id="v-k">0.44</span></label>
-          <input type="range" id="kfactor" min="0.2" max="0.5" step="0.01" value="0.44" aria-label="Bend K-factor">
-        </div>
-        <div class="ctrl">
-          <label>Inner point lift <span class="val"><span id="v-lift">0.00</span> <span class="u">in</span></span></label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="range" id="lift" min="0" max="2" step="0.01" value="0" style="flex:1" aria-label="Inner point lift">
-            <input type="number" id="n-lift" min="0" step="0.01" value="0.00" style="width:72px" aria-label="Inner point lift exact">
-          </div>
-          <label style="color:var(--ink-dim);font-size:10px;line-height:1.4">0 keeps the valleys on the wall. A lift opens a light gap behind the star.</label>
-        </div>
-        <p class="pro-note" id="materialReadout"></p>
-      </div>
-      <div class="grp">
-        <button class="btn" id="btnAbout" type="button">i &nbsp;ABOUT</button>
-      </div>
+      </section>
+
+      <nav class="bottomnav" aria-label="Primary">
+        <button type="button" data-screen="design" class="on" id="nav-design">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4 14.7 9l6.9.3-5.4 4.3 1.8 6.6L12 16.6 5.9 20.2 7.7 13.6 2.4 9.3 9.3 9Z"/></svg>
+          Design
+        </button>
+        <button type="button" data-screen="templates" id="nav-templates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          Templates
+        </button>
+        <button type="button" data-screen="presets" id="nav-presets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 4h12v16l-6-3-6 3Z"/></svg>
+          Presets
+        </button>
+        <button type="button" data-screen="settings" id="nav-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3V20.5M3.5 12h2.2M18.3 12H20.5"/></svg>
+          Settings
+        </button>
+      </nav>
     </div>
-  </aside>
+  </div>
 
-  <!-- ============ STAGE ============ -->
-  <main class="stage">
-    <div class="topbar">
-      <div class="seg" style="width:180px">
-        <button id="tab2d" class="on">2D</button>
-        <button id="tab3d">3D</button>
-      </div>
-      <div class="seg" style="width:150px">
-        <button id="u-in" class="on">IN</button>
-        <button id="u-cm">CM</button>
-        <button id="u-mm">MM</button>
-      </div>
-      <div class="readout">
-        <div>Outer strut <b id="r-so">—</b></div>
-        <div>Inner strut <b id="r-si">—</b></div>
-        <div>Apex <b id="r-apex">—</b></div>
-        <div id="r-gap-wrap" hidden>Gap <b id="r-gap">—</b></div>
-        <div id="r-bend-wrap" hidden>Ridge <b id="r-bend">—</b></div>
-      </div>
-      <button class="btn" id="btnGallery" style="width:auto;padding:7px 14px;margin-left:8px">✦ SAVED</button>
+  <section class="screen" id="drawer" aria-label="Presets" aria-hidden="true">
+    <div class="modal-head">
+      <h2>Presets</h2>
+      <button id="closeDrawer" type="button" class="icon-btn" aria-label="Close presets">✕</button>
     </div>
-    <div class="canvas-wrap">
-      <button id="btnFull" class="fab-full" aria-label="Full screen" title="Full screen">⛶</button>
-      <div id="view2d"></div>
-      <div id="view3d"></div>
-      <div class="hint" id="hint">Live preview · drag sliders to shape your star</div>
-      <div id="ptInfo" style="position:absolute;top:14px;right:14px;width:210px;background:rgba(22,27,34,.95);
-           border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:11px;display:none;z-index:15">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <b id="pi-title" style="color:var(--accent);letter-spacing:1px">POINT</b>
-          <span id="pi-close" role="button" tabindex="0" aria-label="Close measurement panel" style="cursor:pointer;color:var(--ink-dim)">✕</span>
-        </div>
-        <div id="pi-body" style="color:var(--ink-dim);line-height:1.7"></div>
-      </div>
-    </div>
+    <p class="hint-line">Named stars stay on this device. Older saved designs are kept and shown here.</p>
+    <label for="presetName">Name for the next save</label>
+    <input type="text" id="presetName" maxlength="40" placeholder="My star" style="margin:6px 0 10px">
+    <button class="btn primary" id="btnSave" type="button">Save current star</button>
+    <button class="btn" id="btnGallery" type="button" hidden>Saved</button>
+    <div class="saved" id="saved" style="margin-top:14px"></div>
+  </section>
 
-    <!-- gallery drawer -->
-    <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Saved designs" aria-hidden="true">
-      <div class="drawer-head">
-        <h3>SAVED DESIGNS</h3>
-        <button id="closeDrawer" aria-label="Close saved designs">✕</button>
-      </div>
-      <div class="saved" id="saved"></div>
-    </div>
-
-
-    <div class="modal-back" id="proDialog" hidden aria-hidden="true">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proTitle">
-        <div class="drawer-head" style="padding:0 0 10px;border:none">
-          <h2 id="proTitle">STAR CALCULATOR PRO</h2>
-          <button type="button" id="proClose" aria-label="Close Pro dialog">✕</button>
-        </div>
-        <p id="proReason"></p>
-        <ul>
-          <li>A4, Tabloid (11×17), and A3 true-scale cut templates</li>
-          <li>DXF export for CNC and laser cutting, with a cut layer and a fold layer</li>
-          <li>Sheet thickness, miter bevels or bend allowance, and lifted inner points for a backlit gap</li>
-        </ul>
-        <p>Design, the 3D preview, the worksheet, SVG, PNG, and Letter templates stay free.</p>
-        <p id="proPrice">One-time purchase through Google Play.</p>
-        <p id="proStatus" role="status"></p>
-        <button class="btn primary" id="btnBuy" type="button">Unlock Pro</button>
-        <button class="btn" id="btnRestore" type="button">Restore purchases</button>
-      </div>
-    </div>
-
-    <div class="modal-back" id="aboutDialog" hidden aria-hidden="true">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-        <div class="drawer-head" style="padding:0 0 10px;border:none">
-          <h2 id="aboutTitle">ABOUT</h2>
-          <button type="button" id="aboutClose" aria-label="Close about">✕</button>
-        </div>
-        <p>Star Calculator designs multi-point raised-center stars and writes the files you take to the shop: a measured worksheet, true-scale kite and brace templates, and a DXF for a laser or CNC.</p>
-        <p>Designs stay on this device. The Android app unlocks extra paper sizes and DXF with a one-time Google Play purchase. This web page does not take payment.</p>
-        <p><a id="privacyLink" href="privacy-policy.html">Privacy policy</a></p>
-        <iframe class="policy-frame" id="policyFrame" title="Privacy policy" src="privacy-policy.html"></iframe>
-        <div class="lic">
-          <p><b>Notices</b></p>
-          <p>Three.js r128 — Copyright © 2010–2021 Three.js Authors. Licensed under the MIT License.</p>
-          <p>jsPDF 2.5.1 — Copyright © 2010–2021 James Hall and contributors. Licensed under the MIT License.</p>
-        </div>
+  <section class="screen" id="screen-settings" aria-label="Settings">
+    <h2>Settings</h2>
+    <div class="field" style="margin:12px 0">
+      <label id="themeLabel">Theme</label>
+      <div class="seg" id="themeSeg" role="group" aria-labelledby="themeLabel">
+        <button type="button" data-theme="dark">Dark</button>
+        <button type="button" data-theme="light">Light</button>
+        <button type="button" data-theme="system" class="on">System</button>
       </div>
     </div>
+    <div class="field" style="margin:12px 0">
+      <label id="accentLabel">Accent</label>
+      <div class="seg" id="accentSeg" role="group" aria-labelledby="accentLabel">
+        <button type="button" data-accent="amber" class="on">Amber</button>
+        <button type="button" data-accent="blue">Blue</button>
+        <button type="button" data-accent="teal">Teal</button>
+        <button type="button" data-accent="copper">Copper</button>
+      </div>
+    </div>
+    <div class="field" style="margin:12px 0">
+      <label id="unitLabel">Units</label>
+      <div class="seg" role="group" aria-labelledby="unitLabel">
+        <button type="button" id="u-in" class="on">IN</button>
+        <button type="button" id="u-mm">MM</button>
+        <button type="button" id="u-cm">CM</button>
+      </div>
+      <select id="unit" aria-label="Display units" class="sr-only">
+        <option value="in">Inches</option>
+        <option value="cm">Centimeters</option>
+        <option value="mm">Millimeters</option>
+      </select>
+      <p class="hint-line">Inches, millimeters, and centimeters convert with the existing factors (25.4 mm and 2.54 cm per inch). Template scale does not change.</p>
+    </div>
+    <div class="field" style="margin:12px 0">
+      <label>Colors</label>
+      <div class="ctrl-line">
+        <label for="fill">Fill</label>
+        <input type="color" id="fill" value="#ffb000" aria-label="Fill colour" style="width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:transparent">
+        <span></span>
+      </div>
+      <div class="ctrl-line">
+        <label for="stroke">Stroke</label>
+        <input type="color" id="stroke" value="#e6edf3" aria-label="Stroke colour" style="width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:transparent">
+        <span></span>
+      </div>
+    </div>
+  </section>
+</div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="modal-back" id="proDialog" hidden aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+    <div class="modal-head">
+      <h2 id="proTitle">Star Calculator Pro</h2>
+      <button type="button" id="proClose" class="icon-btn" aria-label="Close Pro dialog">✕</button>
+    </div>
+    <p id="proReason"></p>
+    <ul>
+      <li>A4, Tabloid, and A3 true-scale templates</li>
+      <li>DXF export for CNC and laser cutting</li>
+      <li>Sheet thickness, miters or bends, and lifted valleys</li>
+    </ul>
+    <p>Design, the 3D preview, the worksheet, SVG, PNG, and Letter templates stay free.</p>
+    <p id="proPrice">One-time purchase through Google Play.</p>
+    <p id="proStatus" role="status"></p>
+    <button class="btn primary" id="btnBuy" type="button">Unlock Pro</button>
+    <button class="btn" id="btnRestore" type="button">Restore purchases</button>
+  </div>
+</div>
+
+<div class="modal-back" id="aboutDialog" hidden aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-head">
+      <h2 id="aboutTitle">About</h2>
+      <button type="button" id="aboutClose" class="icon-btn" aria-label="Close about">✕</button>
+    </div>
+    <p>Star Calculator designs raised-center stars and writes shop files: a worksheet, true-scale templates, and DXF. The model lies on the grid with the apex up.</p>
+    <p>Designs stay on this device. The Android app unlocks extra paper, DXF, thickness, and lifted valleys with a one-time Google Play purchase. This page does not take payment.</p>
+    <p><a id="privacyLink" href="privacy-policy.html">Privacy policy</a></p>
+    <iframe class="policy-frame" id="policyFrame" title="Privacy policy" src="privacy-policy.html"></iframe>
+    <div class="lic">
+      <p><b>Notices</b></p>
+      <p>Three.js r128 — Copyright © 2010–2021 Three.js Authors. Licensed under the MIT License.</p>
+      <p>jsPDF 2.5.1 — Copyright © 2010–2021 James Hall and contributors. Licensed under the MIT License.</p>
+    </div>
+  </div>
+</div>
 <script src="geometry-thick.js"></script>
 <script>
 // ============================================================
@@ -948,7 +743,7 @@ const S = {
   points:5, outer:2, inner:0.8, rot:0, unit:'in',
   height:1.5,                       // apex (center) lift above the flat base
   fill:'#ffb000', stroke:'#e6edf3',
-  ratioLocked:false, ratio:0.4, view:'2d',
+  ratioLocked:false, ratio:0.4, view:'3d',
   showStruts:true,
   thickness:0,          // inches; 0 = paper-thin, pattern unchanged
   innerLift:0,          // inches; 0 = valleys on the wall
@@ -1182,7 +977,8 @@ function build2D(){
   const cx=W/2, cy=H/2;
 
   // --- grid (1 inch, clamped to min 8px spacing) ---
-  const gpx=Math.max(scale,8);                 // floor prevents node explosion
+  const inchStep=S.unit==='cm'?(1/2.54):S.unit==='mm'?(10/25.4):1;
+  const gpx=Math.max(scale*inchStep,8);        // floor prevents node explosion
   const g=document.createElementNS(SVGNS,'g');
   g.setAttribute('opacity','0.5');
   for(let x=cx%gpx; x<W; x+=gpx){
@@ -1423,8 +1219,93 @@ function circle(cx,cy,r,c,fill){
 }
 
 // ---- 3D render (three.js) -------------------------------------
-let renderer,scene,camera,mesh,frameReq,controls3d={rx:0.45,ry:0.6,dist:8,dragging:false,lx:0,ly:0,moved:false};
-let nodeMeshes=[], raycaster, pointerNDC;
+let renderer,scene,camera,mesh,frameReq,controls3d={rx:0.72,ry:0.8,dist:8,dragging:false,lx:0,ly:0,moved:false};
+let nodeMeshes=[], raycaster, pointerNDC, gridGroup, gridKey='';
+function gridStepInches(){
+  if(S.unit==='cm') return 1/2.54;
+  if(S.unit==='mm') return 10/25.4;
+  return 1;
+}
+function gridNoteText(){
+  if(S.unit==='cm') return 'Grid 1 cm';
+  if(S.unit==='mm') return 'Grid 10 mm';
+  return 'Grid 1 in';
+}
+function cameraHome(){
+  controls3d.rx=0.72; controls3d.ry=0.8;
+  const span=Math.max(S.outer||2, S.inner||0);
+  controls3d.dist=Math.max(7, span*2.35+(S.height||0)*0.35+1);
+  if(S.view!=='3d') switchView('3d');
+}
+function cameraTop(){
+  controls3d.rx=1.4; controls3d.ry=0.15;
+  const span=Math.max(S.outer||2, S.inner||0);
+  controls3d.dist=Math.max(9, span*3.2+1);
+  if(S.view!=='3d') switchView('3d');
+}
+function rebuildMeasureGrid(){
+  if(!scene) return;
+  const step=gridStepInches();
+  const halfIn=Math.max(8, Math.ceil((S.outer||2)*2));
+  let n=Math.min(24, Math.ceil(halfIn/step));
+  const half=n*step;
+  const theme=document.documentElement.dataset.theme||'dark';
+  const key=S.unit+'|'+n+'|'+step.toFixed(5)+'|'+theme;
+  if(key===gridKey && gridGroup) return;
+  gridKey=key;
+  if(gridGroup){
+    scene.remove(gridGroup);
+    gridGroup.traverse(obj=>{
+      if(obj.geometry) obj.geometry.dispose();
+      if(obj.material){
+        if(obj.material.map) obj.material.map.dispose();
+        obj.material.dispose();
+      }
+    });
+    gridGroup=null;
+  }
+  const light=theme==='light';
+  gridGroup=new THREE.Group();
+  gridGroup.position.y=-0.001;
+  const pts=[];
+  for(let i=-n;i<=n;i++){
+    const p=i*step;
+    pts.push(p,0,-half, p,0,half, -half,0,p, half,0,p);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+  gridGroup.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+    color: light?0xa89e8e:0x5d7390, transparent:true, opacity:1
+  })));
+  const mul=UNIT_PER_INCH[S.unit];
+  function labelSprite(text){
+    const cv=document.createElement('canvas');
+    cv.width=128; cv.height=64;
+    const ctx=cv.getContext('2d');
+    ctx.clearRect(0,0,128,64);
+    ctx.fillStyle=light?'#5e574c':'#d5deea';
+    ctx.font='600 32px ui-monospace,monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(text,64,32);
+    const tex=new THREE.CanvasTexture(cv);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+    sp.scale.set(step*0.72, step*0.36, 1);
+    return sp;
+  }
+  const labelCount=Math.min(n, Math.ceil(6/step));
+  for(let i=-labelCount;i<=labelCount;i++){
+    const p=i*step;
+    if(Math.abs(p) < (S.outer||2)+step*0.35) continue;
+    const shown=p*mul;
+    const txt=S.unit==='mm' ? String(Math.round(shown)) : shown.toFixed(0);
+    const alongX=labelSprite(txt);
+    alongX.position.set(p, 0.03, -step*0.72);
+    gridGroup.add(alongX);
+  }
+  scene.add(gridGroup);
+  const note=$('gridNote');
+  if(note) note.textContent=gridNoteText();
+}
 function init3D(){
   const wrap=$('view3d');
   try{
@@ -1447,8 +1328,8 @@ function init3D(){
   scene.add(new THREE.AmbientLight(0xffffff,0.55));
   const d1=new THREE.DirectionalLight(0xffffff,0.9); d1.position.set(5,8,6); scene.add(d1);
   const d2=new THREE.DirectionalLight(0x4493f8,0.35); d2.position.set(-6,-3,-4); scene.add(d2);
-  const grid=new THREE.GridHelper(20,20,0x2a3441,0x1a2029);
-  grid.position.y=0; scene.add(grid);   // horizontal ground plane (XZ), y-up
+  rebuildMeasureGrid();
+  cameraHome();
 
   // mouse orbit + click-to-inspect
   raycaster=new THREE.Raycaster();
@@ -1465,7 +1346,7 @@ function init3D(){
     controls3d.rx=Math.max(-1.4,Math.min(1.4,controls3d.rx));
     controls3d.lx=e.clientX;controls3d.ly=e.clientY;
   });
-  el.addEventListener('wheel',e=>{e.preventDefault();controls3d.dist=Math.max(3,Math.min(20,controls3d.dist+e.deltaY*0.01));},{passive:false});
+  el.addEventListener('wheel',e=>{e.preventDefault();controls3d.dist=Math.max(3,Math.min(240,controls3d.dist+e.deltaY*0.01));},{passive:false});
   // touch: 1-finger orbit, 2-finger pinch-zoom, tap to select
   let pinchD=0;
   el.addEventListener('touchstart',e=>{
@@ -1490,7 +1371,7 @@ function init3D(){
     }else if(e.touches.length===2){
       const nd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
                           e.touches[0].clientY-e.touches[1].clientY);
-      if(pinchD) controls3d.dist=Math.max(3,Math.min(20,controls3d.dist+(pinchD-nd)*0.02));
+      if(pinchD) controls3d.dist=Math.max(3,Math.min(240,controls3d.dist+(pinchD-nd)*0.02));
       pinchD=nd;
     }
   },{passive:false});
@@ -1545,14 +1426,20 @@ function buildMesh(){
   const baseGeo=new THREE.BufferGeometry().setFromPoints(basePts);
   mesh.add(new THREE.Line(baseGeo,new THREE.LineBasicMaterial({color:0xe6edf3})));
 
-  // filled base (faint) — build shape then lay it flat on the ground
-  const shape=new THREE.Shape();
-  tips.forEach((p,i)=> i===0?shape.moveTo(p.x,p.y):shape.lineTo(p.x,p.y));
-  shape.closePath();
-  const fillGeo=new THREE.ShapeGeometry(shape);
-  fillGeo.rotateX(-Math.PI/2);          // XY shape -> XZ ground plane
-  const fillMat=new THREE.MeshBasicMaterial({color:fillCol,transparent:true,opacity:0.15,side:THREE.DoubleSide});
-  mesh.add(new THREE.Mesh(fillGeo,fillMat));
+  // Facet skin from the same apex/tip positions. Thickness uses the slab mesh instead.
+  if(!((S.thickness||0)>1e-8)){
+    const facePos=[];
+    for(let i=0;i<tips.length;i++){
+      const a=ground(tips[i]), b=ground(tips[(i+1)%tips.length]);
+      facePos.push(apex.x,apex.y,apex.z, a.x,a.y,a.z, b.x,b.y,b.z);
+    }
+    const faceGeo=new THREE.BufferGeometry();
+    faceGeo.setAttribute('position', new THREE.Float32BufferAttribute(facePos,3));
+    faceGeo.computeVertexNormals();
+    mesh.add(new THREE.Mesh(faceGeo, new THREE.MeshLambertMaterial({
+      color:fillCol, side:THREE.DoubleSide
+    })));
+  }
 
   // struts: center(apex) -> every tip on the ground
   tips.forEach(p=>{
@@ -1601,46 +1488,20 @@ function buildMesh(){
     mesh.add(ring);
   });
 
-  // strut length + rise-angle label on EVERY strut
-  if(S.showStruts){
-    tips.forEach(p=>{
-      const radius=Math.hypot(p.x,p.y);
-      const riseH=p.kind==='inner'?(S.height-(S.innerLift||0)):S.height;
-      const len=Math.hypot(radius,riseH);                 // strut length, inches
-      const ang=Math.atan2(riseH,radius)*180/Math.PI;     // rise angle from ground
-      const mid=apex.clone().add(ground(p)).multiplyScalar(0.5);
-      addLabel(mesh, mid.x,mid.y,mid.z, (len*m).toFixed(1)+' '+u+'  ∠'+ang.toFixed(1)+'°');
-    });
-    // base-edge labels (tip to adjacent tip)
-    for(let i=0;i<tips.length;i++){
-      const a=tips[i], b=tips[(i+1)%tips.length];
-      const ga=ground(a), gb=ground(b);
-      const len=ga.distanceTo(gb);
-      const mid=ga.clone().add(gb).multiplyScalar(0.5);
-      addLabel(mesh, mid.x,mid.y-0.0,mid.z, (len*m).toFixed(1)+' '+u, '#8b98a8');
-    }
-  }
-
-
-  // Lifted valleys: backlight on the wall, visible through the perimeter gaps.
+  // Lengths stay in the chips and the worksheet. The hero keeps the shape readable.
+  // Lifted valleys: warm wall plane under the star, drop lines at each raised valley.
   if((S.innerLift||0)>1e-8){
-    const R=Math.max(S.outer,S.inner)*1.45;
+    const R=Math.max(S.outer,S.inner)*1.35;
     const glow=new THREE.Mesh(
       new THREE.CircleGeometry(R,64),
-      new THREE.MeshBasicMaterial({color:0xffb000,transparent:true,opacity:0.92,side:THREE.DoubleSide,depthWrite:false})
+      new THREE.MeshBasicMaterial({color:0xffb000,transparent:true,opacity:0.38,side:THREE.DoubleSide,depthWrite:false})
     );
-    glow.rotation.x=-Math.PI/2; glow.position.y=-0.04; mesh.add(glow);
-    const wall=new THREE.Mesh(
-      new THREE.RingGeometry(R*0.15, R*1.08, 64),
-      new THREE.MeshBasicMaterial({color:0x2a2118,transparent:true,opacity:0.55,side:THREE.DoubleSide})
-    );
-    wall.rotation.x=-Math.PI/2; wall.position.y=-0.015; mesh.add(wall);
+    glow.rotation.x=-Math.PI/2; glow.position.y=-0.03; mesh.add(glow);
     tips.forEach(p=>{
       if(p.kind!=='inner') return;
       const w=ground(p);
       const drop=new THREE.BufferGeometry().setFromPoints([w, new THREE.Vector3(w.x,0,w.z)]);
       mesh.add(new THREE.Line(drop, new THREE.LineBasicMaterial({color:0xffb000})));
-      addLabel(mesh, w.x, w.y*0.5, w.z, 'gap '+(S.innerLift*m).toFixed(2)+u, '#ffb000');
     });
   }
   // Solid sheet: outside face is the designed surface, thickness grows toward the wall.
@@ -1691,7 +1552,10 @@ function animate3D(){
   camera.position.x=Math.sin(controls3d.ry)*Math.cos(controls3d.rx)*controls3d.dist;
   camera.position.y=Math.sin(controls3d.rx)*controls3d.dist;
   camera.position.z=Math.cos(controls3d.ry)*Math.cos(controls3d.rx)*controls3d.dist;
-  camera.lookAt(0,0,0);
+  camera.lookAt(0, Math.max(0, Math.min(S.height||0, 4)*0.28), 0);
+  camera.near=Math.max(0.02, controls3d.dist/400);
+  camera.far=Math.max(200, controls3d.dist*6);
+  camera.updateProjectionMatrix();
   renderer.render(scene,camera);
 }
 function resize3D(){
@@ -1747,6 +1611,7 @@ function refresh(){
   syncUnitLabels();
   updateReadout();
   if(S.view==='2d') build2D(); else buildMesh();
+  if(scene) rebuildMeasureGrid();
   // if a point panel is open, recompute it live (hide on dimensional shift is jarring)
   if(selection.length) renderSelection();
 }
@@ -1836,8 +1701,8 @@ function switchView(view){
   $('view3d').style.display=view==='3d'?'block':'none';
   $('grp3d').style.display=view==='3d'?'block':'none';
   $('hint').textContent=view==='2d'
-    ?'Live preview · drag sliders to shape your star'
-    :'Drag to orbit · scroll to zoom · click any point for its angles';
+    ?'Flat drawing · drag the sliders to shape the star'
+    :'The star lies on the grid · drag to orbit · pinch to zoom';
   if(view==='3d'){
     let ok=true;
     if(!renderer) ok=init3D();
@@ -2252,10 +2117,22 @@ function getDesigns(){try{return JSON.parse(localStorage.getItem(STORE))||[]}cat
 function setDesigns(d){localStorage.setItem(STORE,JSON.stringify(d))}
 $('btnSave').onclick=()=>{
   const d=getDesigns();
-  d.unshift({id:Date.now(),s:{...S}});
-  setDesigns(d);renderSaved();toast('Design saved');
+  const typed=($('presetName')&&$('presetName').value||'').trim();
+  const project=($('projectName').value||'').trim();
+  const rec={id:Date.now(),s:{...S}};
+  if(typed||project) rec.name=typed||project;
+  d.unshift(rec);
+  setDesigns(d);renderSaved();toast('Preset saved');
   openDrawer();
 };
+function presetTitle(item){
+  if(item&&item.name) return item.name;
+  const when=new Date(item&&item.id);
+  if(item&&item.id>1e11 && !isNaN(when.getTime())){
+    return 'Saved '+when.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  }
+  return 'Saved star';
+}
 function thumbSVG(st){
   const v=starVerts(st.points,st.outer,st.inner,st.rot);
   let mx=1e9,my=1e9,Mx=-1e9,My=-1e9;
@@ -2268,16 +2145,54 @@ function thumbSVG(st){
 }
 function renderSaved(){
   const d=getDesigns();const box=$('saved');
-  if(!d.length){box.innerHTML='<div class="empty">No saved designs yet.<br>Shape a star and hit SAVE DESIGN.</div>';return}
+  if(!box) return;
+  if(!d.length){box.innerHTML='<div class="empty">No presets yet.<br>Shape a star and save it. Older saved designs stay in this list.</div>';return}
   box.innerHTML='';
   d.forEach(item=>{
     const c=document.createElement('div');c.className='card';
-    const m=UNIT_PER_INCH[item.s.unit];
+    const m=UNIT_PER_INCH[item.s.unit]||1;
     c.innerHTML=thumbSVG(item.s)+
-      `<div class="meta"><span>${item.s.points}-pt · ${(item.s.outer*m).toFixed(1)}${item.s.unit}</span>
-       <span class="del">delete</span></div>`;
-    c.querySelector('svg').onclick=()=>{Object.assign(S,item.s);syncControls();refresh();toast('Loaded')};
-    c.querySelector('.del').onclick=ev=>{ev.stopPropagation();setDesigns(getDesigns().filter(x=>x.id!==item.id));renderSaved()};
+      `<div class="meta"><strong class="pname"></strong>
+       <span>${item.s.points}-pt · ${(item.s.outer*m).toFixed(1)} ${item.s.unit||''}</span>
+       <div class="row-actions">
+         <button type="button" class="load">Load</button>
+         <button type="button" class="ren">Rename</button>
+         <button type="button" class="del">Delete</button>
+       </div></div>`;
+    c.querySelector('.pname').textContent=presetTitle(item);
+    c.querySelector('.load').onclick=()=>{
+      Object.assign(S,item.s);
+      syncControls();
+      setUnit(S.unit||'in');
+      switchView(S.view||'3d');
+      toast('Loaded');
+      closeDrawer();
+    };
+    c.querySelector('.ren').onclick=ev=>{
+      ev.stopPropagation();
+      const input=document.createElement('input');
+      input.type='text'; input.maxLength=40; input.value=item.name||presetTitle(item);
+      input.setAttribute('aria-label','Preset name');
+      c.querySelector('.pname').replaceWith(input);
+      input.focus(); input.select();
+      let done=false;
+      const commit=()=>{
+        if(done) return; done=true;
+        const next=input.value.trim();
+        setDesigns(getDesigns().map(x=>x.id===item.id?Object.assign({},x,{name:next||x.name||''}):x));
+        renderSaved();
+      };
+      input.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){ e.preventDefault(); commit(); }
+        if(e.key==='Escape'){ e.preventDefault(); done=true; renderSaved(); }
+      });
+      input.addEventListener('blur', commit);
+    };
+    c.querySelector('.del').onclick=ev=>{
+      ev.stopPropagation();
+      setDesigns(getDesigns().filter(x=>x.id!==item.id));
+      renderSaved();
+    };
     box.appendChild(c);
   });
 }
@@ -2603,9 +2518,12 @@ $('btnTemplates').onclick=()=>{
 })();
 
 // ---- boot ------------------------------------------------------
+build2D();
 refresh();
+switchView('3d');
 renderSaved();
 </script>
 <script src="app-extras.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
