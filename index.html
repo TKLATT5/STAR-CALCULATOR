@@ -525,9 +525,41 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
           <div class="sheet-panel" id="panel-material" data-panel="material">
             <div id="grp-material">
-              <p class="hint-line">Outside face is the designed surface. Thickness 0 keeps the paper-thin star.</p>
+              <p class="hint-line">Outside face is the designed surface. Leave material on None to keep the paper-thin star.</p>
               <div class="field" style="margin-bottom:12px">
-                <label for="gauge">Material preset</label>
+                <label for="materialLib">Material</label>
+                <select id="materialLib" aria-label="Material">
+                  <option value="">None — paper-thin until you set a thickness</option>
+                  <option value="custom">Custom…</option>
+                </select>
+                <p class="hint-line" id="materialNote">No material chosen. Thickness 0 keeps the original paper-thin star.</p>
+                <label for="thickPreset">Thickness preset</label>
+                <select id="thickPreset" aria-label="Thickness preset" hidden></select>
+                <div id="customMat" hidden>
+                  <label for="customName">Custom name</label>
+                  <input type="text" id="customName" maxlength="40" placeholder="My sheet">
+                  <label for="customFamily">Kind</label>
+                  <select id="customFamily" aria-label="Custom material kind">
+                    <option value="craft">Paper or cardboard (free)</option>
+                    <option value="metal">Metal or plastic (Pro bend data)</option>
+                  </select>
+                  <label for="customT">Thickness</label>
+                  <input type="number" id="customT" min="0" step="0.001" value="0.012" aria-label="Custom thickness">
+                  <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="customBend" checked> Can fold</label>
+                  <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="customScore"> Score instead of an air bend</label>
+                  <label for="customMinR">Minimum inside radius, × thickness</label>
+                  <input type="number" id="customMinR" min="0" step="0.1" value="0.5">
+                  <label for="customK">K-factor (blank if it only scores)</label>
+                  <input type="number" id="customK" min="0.2" max="0.5" step="0.01" placeholder="0.44">
+                  <label for="customMaxFold">Sharpest fold, degrees</label>
+                  <input type="number" id="customMaxFold" min="0" max="180" step="1" value="150">
+                  <button class="btn" id="btnSaveCustom" type="button">Save custom material</button>
+                  <div id="savedCustoms"></div>
+                </div>
+                <div id="bendWarn" class="warn-box" hidden></div>
+              </div>
+              <div class="field" style="margin-bottom:12px">
+                <label for="gauge">Steel gauge shortcut</label>
                 <select id="gauge" aria-label="Sheet metal gauge preset">
                   <option value="custom">Custom / other material</option>
                 </select>
@@ -752,7 +784,9 @@ const S = {
   joint:'bend',         // 'bend' (sheet metal) or 'miter'
   kFactor:0.44,
   bendRFollows:true,
-  bendR:0
+  bendR:0,
+  materialId:'',
+  customMaterial:null
 };
 
 const $ = id => document.getElementById(id);
@@ -1286,31 +1320,6 @@ function rebuildMeasureGrid(){
   gridGroup.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
     color: light?0xa89e8e:0x5d7390, transparent:true, opacity:1
   })));
-  const mul=UNIT_PER_INCH[S.unit];
-  function labelSprite(text){
-    const cv=document.createElement('canvas');
-    cv.width=128; cv.height=64;
-    const ctx=cv.getContext('2d');
-    ctx.clearRect(0,0,128,64);
-    ctx.fillStyle=light?'#5e574c':'#d5deea';
-    ctx.font='600 32px ui-monospace,monospace';
-    ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(text,64,32);
-    const tex=new THREE.CanvasTexture(cv);
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
-    sp.scale.set(step*0.72, step*0.36, 1);
-    return sp;
-  }
-  const labelCount=Math.min(n, Math.ceil(6/step));
-  for(let i=-labelCount;i<=labelCount;i++){
-    const p=i*step;
-    if(Math.abs(p) < (S.outer||2)+step*0.35) continue;
-    const shown=p*mul;
-    const txt=S.unit==='mm' ? String(Math.round(shown)) : shown.toFixed(0);
-    const alongX=labelSprite(txt);
-    alongX.position.set(p, 0.03, -step*0.72);
-    gridGroup.add(alongX);
-  }
   scene.add(gridGroup);
   const note=$('gridNote');
   if(note) note.textContent=gridNoteText();
@@ -2655,6 +2664,8 @@ switchView('3d');
 renderSaved();
 </script>
 <script src="app-extras.js"></script>
+<script src="materials.js"></script>
+<script src="materials-ui.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

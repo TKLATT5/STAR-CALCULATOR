@@ -944,7 +944,13 @@
   };
   const _refreshMaterial = refresh;
   refresh = function () {
-    if (!featureUnlocked('material')) { S.thickness = 0; S.innerLift = 0; }
+    if (!featureUnlocked('material')) {
+      const mat = window.StarMaterials && (S.materialId === 'custom' ? S.customMaterial : StarMaterials.get(S.materialId));
+      const craft = mat && mat.family === 'craft';
+      if (!craft) S.thickness = 0;
+      S.innerLift = 0;
+      if (S.joint === 'miter') S.joint = 'bend';
+    }
     if ((S.innerLift || 0) > S.height) S.innerLift = S.height;
     if ((S.innerLift || 0) < 0) S.innerLift = 0;
     _refreshMaterial.apply(this, arguments);

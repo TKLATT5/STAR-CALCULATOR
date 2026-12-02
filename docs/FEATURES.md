@@ -44,6 +44,8 @@ Rotation is the one control taken off the screen on purpose. The stored value is
 | DXF, true units | Present | Export → Export DXF |
 | Pro purchase, restore, pending and failed states | Present | The Pro dialog, from Unlock Pro on Android |
 | Thickness, slider and exact number | Present | Material |
+| Material library | Present | Material. Paper and cardboard are free. Metal gauges, K-factor, and switching to a miter are Pro on Android. |
+| Bendability warning and Switch to miter | Present | Material, under the thickness preset |
 | Sheet-metal gauge preset | Present | Material |
 | Bend or miter | Present | Material |
 | Inside bend radius, and “radius matches thickness” | Present | Material, shown for a bend |
