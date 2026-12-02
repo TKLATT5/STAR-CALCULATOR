@@ -99,15 +99,15 @@
         const a = outline[1], b = outline[2];
         const c = tabPlan.items[0].centerU;
         const at = {
-          x: a.x + (b.x - a.x) * c + normal.x * (tabPlan.length * 0.55),
-          y: a.y + (b.y - a.y) * c + normal.y * (tabPlan.length * 0.55)
+          x: a.x + (b.x - a.x) * c + normal.x * (tabPlan.length + 0.18),
+          y: a.y + (b.y - a.y) * c + normal.y * (tabPlan.length + 0.18)
         };
         labels.push({ x: at.x, y: at.y, text: letter(i) + ' tab' });
-        const sm = mid(slots[0]);
+        const ea = outline[0], eb = outline[1];
         const slotOut = StarJoinery.outwardNormal(outline, 0);
         labels.push({
-          x: sm.x - slotOut.x * 0.28,
-          y: sm.y - slotOut.y * 0.28,
+          x: (ea.x + eb.x) / 2 + slotOut.x * 0.24,
+          y: (ea.y + eb.y) / 2 + slotOut.y * 0.24,
           text: letter((i + count - 1) % count) + ' slot'
         });
       }

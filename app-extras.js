@@ -47,7 +47,9 @@
     craftBasics: false, craftFlute: true, craftAssembly: true,
     // Straight cardboard tabs are free. Kerf, dogbones, bend/twist locks,
     // and the angle-aware metal fit are Pro. Flip a flag to false to free it.
-    joineryBasic: false, joineryKerf: true, joineryRelief: true, joineryLocks: true, joineryAngle: true
+    joineryBasic: false, joineryKerf: true, joineryRelief: true, joineryLocks: true, joineryAngle: true,
+    // Basic DXF and SVG stay on the dxf flag. These shop tools are Pro.
+    shopLayers: true, shopKerf: true, shopRelief: true, shopNest: true, shopWide: true
   };
   function featureUnlocked(name) {
     if (!PRO_FEATURES[name]) return true;
@@ -357,7 +359,7 @@
       } else if (pro) {
         note.textContent = 'Pro is unlocked on this device.';
       } else {
-        note.textContent = 'Letter templates, score lines, glue tabs, and the ruler sheet are free. Straight cardboard tab-and-slot is free too. A4, Tabloid, A3, DXF, thickness, lifted valleys, flute direction, and the assembly guide unlock with Pro. Kerf, dogbones, and bend or twist locks unlock with Pro.';
+        note.textContent = 'Letter templates, score lines, glue tabs, and the ruler sheet are free. Straight cardboard tab-and-slot is free too. A4, Tabloid, A3, DXF, thickness, lifted valleys, flute direction, and the assembly guide unlock with Pro. Kerf, dogbones, bend or twist locks, layered shop files, nesting, and tiled printing unlock with Pro.';
       }
     }
   }
