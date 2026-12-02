@@ -44,7 +44,10 @@
   // sheet free. Flip craftFlute or craftAssembly to false to make those free too.
   const PRO_FEATURES = {
     extraPaper: true, dxf: true, material: true,
-    craftBasics: false, craftFlute: true, craftAssembly: true
+    craftBasics: false, craftFlute: true, craftAssembly: true,
+    // Straight cardboard tabs are free. Kerf, dogbones, bend/twist locks,
+    // and the angle-aware metal fit are Pro. Flip a flag to false to free it.
+    joineryBasic: false, joineryKerf: true, joineryRelief: true, joineryLocks: true, joineryAngle: true
   };
   function featureUnlocked(name) {
     if (!PRO_FEATURES[name]) return true;
@@ -354,7 +357,7 @@
       } else if (pro) {
         note.textContent = 'Pro is unlocked on this device.';
       } else {
-        note.textContent = 'Letter templates, score lines, glue tabs, and the ruler sheet are free. A4, Tabloid, A3, DXF, thickness, lifted valleys, flute direction, and the assembly guide unlock with Pro.';
+        note.textContent = 'Letter templates, score lines, glue tabs, and the ruler sheet are free. Straight cardboard tab-and-slot is free too. A4, Tabloid, A3, DXF, thickness, lifted valleys, flute direction, and the assembly guide unlock with Pro. Kerf, dogbones, and bend or twist locks unlock with Pro.';
       }
     }
   }
@@ -750,17 +753,35 @@
       const up = { x: p.x, y: -p.y };
       return { x: up.x - kb.minX, y: up.y - kb.minY };
     }));
-    for (let i = 0; i < sz.n; i++) {
-      const ox = i * (kiteW + gapU);
-      ents += dxfPolyline('CUT', sc(shift(kiteN, 0, 0)).map((p) => ({ x: p.x + ox, y: p.y })), true);
-      if (foldN) ents += dxfPolyline('FOLD', sc(shift(foldN, 0, 0)).map((p) => ({ x: p.x + ox, y: p.y })), false);
-      extras.forEach((seg) => {
-        ents += dxfPolyline('FOLD', sc(seg).map((p) => ({ x: p.x + ox, y: p.y })), false);
-      });
+    let braceDrop = braceTop;
+    if (sz.joineryPerKite) {
+      const ups = sz.joineryPerKite.map((spec) => yup(spec.outline));
+      const bbs = ups.map(boundsOf);
+      const maxW = Math.max.apply(null, bbs.map((b) => b.w));
+      const maxH = Math.max.apply(null, bbs.map((b) => b.h));
+      braceDrop = maxH * scale + gapU;
+      for (let i = 0; i < sz.n; i++) {
+        const ox = i * (maxW * scale + gapU);
+        const bb = bbs[i];
+        const put = (pts) => yup(pts).map((p) => ({ x: (p.x - bb.minX) * scale + ox, y: (p.y - bb.minY) * scale }));
+        ents += dxfPolyline('CUT', put(sz.joineryPerKite[i].outline), true);
+        (sz.joineryPerKite[i].slots || []).forEach((loop) => { ents += dxfPolyline('CUT', put(loop), true); });
+        if (sz.kiteFold) ents += dxfPolyline('FOLD', put(sz.kiteFold), false);
+        (sz.joineryPerKite[i].folds || []).forEach((seg) => { ents += dxfPolyline('FOLD', put(seg), false); });
+      }
+    } else {
+      for (let i = 0; i < sz.n; i++) {
+        const ox = i * (kiteW + gapU);
+        ents += dxfPolyline('CUT', sc(shift(kiteN, 0, 0)).map((p) => ({ x: p.x + ox, y: p.y })), true);
+        if (foldN) ents += dxfPolyline('FOLD', sc(shift(foldN, 0, 0)).map((p) => ({ x: p.x + ox, y: p.y })), false);
+        extras.forEach((seg) => {
+          ents += dxfPolyline('FOLD', sc(seg).map((p) => ({ x: p.x + ox, y: p.y })), false);
+        });
+      }
     }
     for (let i = 0; i < sz.n; i++) {
       const ox = i * (braceW + gapU);
-      ents += dxfPolyline('CUT', sc(braceN).map((p) => ({ x: p.x + ox, y: p.y + braceTop })), true);
+      ents += dxfPolyline('CUT', sc(braceN).map((p) => ({ x: p.x + ox, y: p.y + braceDrop })), true);
     }
 
     let dxf = '';

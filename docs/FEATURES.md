@@ -86,3 +86,16 @@ These controls sit on Export, under the shop template. They stay off until check
 | Assembly guide with a diagram for each seam | Present | Export → Assembly guide. Pro on Android. |
 
 `PRO_FEATURES` in `app-extras.js` is where those gates are flipped. `craftBasics` false keeps the free tools free. `craftFlute` and `craftAssembly` true makes those two Pro.
+
+## Tab and slot
+
+Off until the Export checkbox is on, so the shop template and DXF stay unchanged.
+
+| Item | Status | Where |
+| --- | --- | --- |
+| Straight tabs and slots, one set per seam | Present | Export, “Tab and slot instead of glue”. Free for cardboard. |
+| Press, snug, and loose clearance | Present | Fit menu. Cardboard defaults to press. Wood, acrylic, and metal default to snug. |
+| Kerf, dogbone and T-bone, bend-over, twist, barbed snap | Present | Same panel. Pro on Android. |
+| Angle-aware slot width from the valley dihedral | Present | Same panel. Pro on Android. |
+| Closing seam | Present | A straight or twist tab on the last seam becomes a bend-over when the sheet can fold. A rigid sheet flags that seam in the assembly guide. |
+| Matching letters | Present | Trace template and the edge key. A tab and its slot share a letter. |

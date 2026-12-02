@@ -15,6 +15,8 @@ await cp('materials.js', 'www/materials.js');
 await cp('materials-ui.js', 'www/materials-ui.js');
 await cp('craft.js', 'www/craft.js');
 await cp('craft-ui.js', 'www/craft-ui.js');
+await cp('joinery.js', 'www/joinery.js');
+await cp('joinery-ui.js', 'www/joinery-ui.js');
 if (!existsSync('native-bridge.js')) {
   throw new Error('native-bridge.js is missing. Run npm run bundle:native first.');
 }
