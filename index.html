@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e1116">
 <title>Star Calculator</title>
 <script>
 /**
@@ -615,6 +616,27 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       border-left:none;border-top:1px solid var(--line);display:none;z-index:auto}
     .drawer.open{display:flex}
     .saved{max-height:none}
+    /* phone: sliders and the strut/apex readouts have to stay grabbable and readable */
+    input[type=range]{
+      height:44px;background:transparent;margin:0;
+    }
+    input[type=range]::-webkit-slider-runnable-track{
+      height:4px;background:var(--line);border-radius:2px;
+    }
+    input[type=range]::-webkit-slider-thumb{
+      width:28px;height:28px;margin-top:-12px;
+    }
+    input[type=range]::-moz-range-track{
+      height:4px;background:var(--line);border-radius:2px;border:none;
+    }
+    input[type=range]::-moz-range-thumb{width:28px;height:28px}
+    input[type=number],select{min-height:44px;font-size:16px}
+    input[type=number]{width:5.4rem !important}
+    .readout{font-size:14px;line-height:1.35;gap:8px 14px}
+    .readout div{white-space:nowrap}
+    .readout b{font-size:14px}
+    .ctrl label{font-size:13px}
+    .ctrl label .val{font-size:15px}
   }
   /* ---------- 1:1 template fit ---------- */
   .fit-status{font-size:11px;line-height:1.5;color:var(--ink-dim);
@@ -631,6 +653,28 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     border:1px solid var(--accent);background:transparent;color:var(--accent);
     cursor:pointer;font-weight:600}
   .fit-rec button.mini:hover{background:var(--accent);color:#06121f}
+
+  .rail{padding-top:env(safe-area-inset-top)}
+  .topbar{padding-top:env(safe-area-inset-top)}
+  .pro-note{font-size:10px;line-height:1.45;color:var(--ink-dim);margin-top:8px}
+  .pro-badge{font-size:9px;letter-spacing:1px;color:var(--accent);border:1px solid var(--accent-dim);padding:1px 5px;border-radius:4px}
+  #grp-material.locked{opacity:.78}
+  #grp-material input[type=checkbox]{width:auto;accent-color:var(--accent)}
+  .modal-back{position:fixed;inset:0;background:rgba(6,8,12,.72);z-index:40;display:none;align-items:flex-end;justify-content:center;padding:0}
+  .modal-back.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);width:min(560px,100%);max-height:min(92dvh,780px);overflow:auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}
+  .modal h2{font-size:13px;letter-spacing:1.5px;font-weight:700}
+  .modal p,.modal li{font-size:12px;line-height:1.55;color:var(--ink-dim);margin:0 0 8px}
+  .modal ul{margin:4px 0 10px;padding-left:18px}
+  .modal a{color:var(--accent)}
+  .modal .lic{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+  .modal .lic b{color:var(--ink);font-weight:700}
+  .policy-frame{width:100%;height:220px;border:1px solid var(--line);border-radius:8px;background:#0e1116;margin:4px 0 8px}
+  .btn[disabled]{opacity:.55;cursor:default}
+  @media (min-width:820px){
+    .modal-back{align-items:center;padding:24px}
+    .modal{border-radius:14px}
+  }
 </style>
 </head>
 <body>
@@ -741,10 +785,66 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <button class="btn" id="btnSave" style="margin-top:8px">✦ &nbsp;SAVE DESIGN</button>
       </div>
       <div class="grp" id="grp-template">
-        <div class="grp-title">1:1 Cut Templates (Letter)</div>
+        <div class="grp-title">1:1 Cut Templates</div>
+        <div class="ctrl">
+          <label for="paper">Paper</label>
+          <select id="paper" aria-label="Template paper size">
+            <option value="letter">Letter 8.5 × 11</option>
+            <option value="a4">A4</option>
+            <option value="tabloid">Tabloid 11 × 17</option>
+            <option value="a3">A3</option>
+          </select>
+        </div>
         <div class="fit-status" id="fitStatus" aria-live="polite">Checking fit…</div>
         <div class="fit-rec" id="fitRec" style="display:none"></div>
-        <button class="btn" id="btnTemplates">🖶 &nbsp;PRINT 1:1 TEMPLATES (PDF)</button>
+        <button class="btn" id="btnTemplates" type="button">🖶 &nbsp;PRINT 1:1 TEMPLATES (PDF)</button>
+        <button class="btn" id="btnDXF" type="button">↓ &nbsp;EXPORT DXF (CNC / LASER)</button>
+        <p class="pro-note" id="proNote"></p>
+        <button class="btn" id="btnPro" type="button" hidden>★ &nbsp;UNLOCK PRO</button>
+      </div>
+      <div class="grp" id="grp-material">
+        <div class="grp-title">Material &amp; light gap <span id="materialBadge" class="pro-badge" hidden>PRO</span></div>
+        <div class="seg" id="jointSeg" style="margin-bottom:10px">
+          <button type="button" id="joint-bend" class="on">BEND</button>
+          <button type="button" id="joint-miter">MITER</button>
+        </div>
+        <div class="ctrl">
+          <label>Thickness <span class="val"><span id="v-thick">0.00</span> <span class="u">in</span></span></label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="range" id="thick" min="0" max="2" step="0.001" value="0" style="flex:1" aria-label="Material thickness">
+            <input type="number" id="n-thick" min="0" step="0.001" value="0.00" style="width:72px" aria-label="Material thickness exact">
+          </div>
+        </div>
+        <div class="ctrl">
+          <label for="gauge">Sheet preset</label>
+          <select id="gauge" aria-label="Sheet metal gauge preset">
+            <option value="custom">Custom / other material</option>
+          </select>
+        </div>
+        <div class="ctrl" id="ctrl-radius">
+          <label>Inside bend radius <span class="val"><span id="v-radius">0.00</span> <span class="u">in</span></span></label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="range" id="radius" min="0" max="1" step="0.001" value="0" style="flex:1" aria-label="Inside bend radius">
+            <input type="number" id="n-radius" min="0" step="0.001" value="0.00" style="width:72px" aria-label="Inside bend radius exact">
+          </div>
+          <label style="margin-top:6px;justify-content:flex-start;gap:6px"><input type="checkbox" id="radiusFollows" checked> Radius = thickness</label>
+        </div>
+        <div class="ctrl" id="ctrl-k">
+          <label>K-factor <span class="val" id="v-k">0.44</span></label>
+          <input type="range" id="kfactor" min="0.2" max="0.5" step="0.01" value="0.44" aria-label="Bend K-factor">
+        </div>
+        <div class="ctrl">
+          <label>Inner point lift <span class="val"><span id="v-lift">0.00</span> <span class="u">in</span></span></label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="range" id="lift" min="0" max="2" step="0.01" value="0" style="flex:1" aria-label="Inner point lift">
+            <input type="number" id="n-lift" min="0" step="0.01" value="0.00" style="width:72px" aria-label="Inner point lift exact">
+          </div>
+          <label style="color:var(--ink-dim);font-size:10px;line-height:1.4">0 keeps the valleys on the wall. A lift opens a light gap behind the star.</label>
+        </div>
+        <p class="pro-note" id="materialReadout"></p>
+      </div>
+      <div class="grp">
+        <button class="btn" id="btnAbout" type="button">i &nbsp;ABOUT</button>
       </div>
     </div>
   </aside>
@@ -765,6 +865,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <div>Outer strut <b id="r-so">—</b></div>
         <div>Inner strut <b id="r-si">—</b></div>
         <div>Apex <b id="r-apex">—</b></div>
+        <div id="r-gap-wrap" hidden>Gap <b id="r-gap">—</b></div>
+        <div id="r-bend-wrap" hidden>Ridge <b id="r-bend">—</b></div>
       </div>
       <button class="btn" id="btnGallery" style="width:auto;padding:7px 14px;margin-left:8px">✦ SAVED</button>
     </div>
@@ -792,9 +894,49 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <div class="saved" id="saved"></div>
     </div>
 
+
+    <div class="modal-back" id="proDialog" hidden aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+        <div class="drawer-head" style="padding:0 0 10px;border:none">
+          <h2 id="proTitle">STAR CALCULATOR PRO</h2>
+          <button type="button" id="proClose" aria-label="Close Pro dialog">✕</button>
+        </div>
+        <p id="proReason"></p>
+        <ul>
+          <li>A4, Tabloid (11×17), and A3 true-scale cut templates</li>
+          <li>DXF export for CNC and laser cutting, with a cut layer and a fold layer</li>
+          <li>Sheet thickness, miter bevels or bend allowance, and lifted inner points for a backlit gap</li>
+        </ul>
+        <p>Design, the 3D preview, the worksheet, SVG, PNG, and Letter templates stay free.</p>
+        <p id="proPrice">One-time purchase through Google Play.</p>
+        <p id="proStatus" role="status"></p>
+        <button class="btn primary" id="btnBuy" type="button">Unlock Pro</button>
+        <button class="btn" id="btnRestore" type="button">Restore purchases</button>
+      </div>
+    </div>
+
+    <div class="modal-back" id="aboutDialog" hidden aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="drawer-head" style="padding:0 0 10px;border:none">
+          <h2 id="aboutTitle">ABOUT</h2>
+          <button type="button" id="aboutClose" aria-label="Close about">✕</button>
+        </div>
+        <p>Star Calculator designs multi-point raised-center stars and writes the files you take to the shop: a measured worksheet, true-scale kite and brace templates, and a DXF for a laser or CNC.</p>
+        <p>Designs stay on this device. The Android app unlocks extra paper sizes and DXF with a one-time Google Play purchase. This web page does not take payment.</p>
+        <p><a id="privacyLink" href="privacy-policy.html">Privacy policy</a></p>
+        <iframe class="policy-frame" id="policyFrame" title="Privacy policy" src="privacy-policy.html"></iframe>
+        <div class="lic">
+          <p><b>Notices</b></p>
+          <p>Three.js r128 — Copyright © 2010–2021 Three.js Authors. Licensed under the MIT License.</p>
+          <p>jsPDF 2.5.1 — Copyright © 2010–2021 James Hall and contributors. Licensed under the MIT License.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
+<script src="geometry-thick.js"></script>
 <script>
 // ============================================================
 //  STAR FORGE — core engine
@@ -807,7 +949,13 @@ const S = {
   height:1.5,                       // apex (center) lift above the flat base
   fill:'#ffb000', stroke:'#e6edf3',
   ratioLocked:false, ratio:0.4, view:'2d',
-  showStruts:true
+  showStruts:true,
+  thickness:0,          // inches; 0 = paper-thin, pattern unchanged
+  innerLift:0,          // inches; 0 = valleys on the wall
+  joint:'bend',         // 'bend' (sheet metal) or 'miter'
+  kFactor:0.44,
+  bendRFollows:true,
+  bendR:0
 };
 
 const $ = id => document.getElementById(id);
@@ -865,7 +1013,7 @@ function points3D(){
       label:(outer?'Outer ':'Inner ')+(outer?oN:iN),
       letter: LET[i] || ('P'+(i+1)),     // A,B,C,... around the rim
       kind: outer?'outer':'inner',
-      x:p.x, y:p.y, z:0
+      x:p.x, y:p.y, z: outer?0:(S.innerLift||0)
     });
   });
   return pts;
@@ -875,9 +1023,10 @@ const dist3=(a,b)=>Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z);
 // strut = center-to-tip; angle from horizontal ground plane
 function strutInfo(){
   const h=S.height;
-  const so=Math.hypot(S.outer,h), si=Math.hypot(S.inner,h);
+  const hI=h-(S.innerLift||0);   // 0 lift keeps the original inner strut
+  const so=Math.hypot(S.outer,h), si=Math.hypot(S.inner,hI);
   const angO=Math.atan2(h,S.outer)*180/Math.PI;
-  const angI=Math.atan2(h,S.inner)*180/Math.PI;
+  const angI=Math.atan2(hI,S.inner)*180/Math.PI;
   return {so,si,angO,angI};
 }
 
@@ -891,7 +1040,7 @@ function allWorldPts(){
   const tips=flat.map((p,i)=>({
     letter:LET[i]||('P'+(i+1)),
     kind:i%2===0?'outer':'inner',
-    v:new THREE.Vector3(p.x,0,-p.y)
+    v:new THREE.Vector3(p.x, (i%2===0?0:(S.innerLift||0)), -p.y)
   }));
   return [{letter:'Z',kind:'center',v:new THREE.Vector3(0,S.height,0)}, ...tips];
 }
@@ -1161,8 +1310,9 @@ function build2D(){
   v.forEach((p,i)=>{
     const X=cx+p.x*scale, Y=cy-p.y*scale;
     const radius=Math.hypot(p.x,p.y);
-    const strut=Math.hypot(radius,S.height);            // true 3D strut length, inches
-    const rise=Math.atan2(S.height,radius)*180/Math.PI; // rise angle from ground
+    const riseH=(i%2===0)?S.height:(S.height-(S.innerLift||0));
+    const strut=Math.hypot(radius,riseH);            // true 3D strut length, inches
+    const rise=Math.atan2(riseH,radius)*180/Math.PI; // rise angle from ground
     const col = i%2===0 ? '#ffb00088' : '#cfd6df66';
     svg.appendChild(line(cx,cy,X,Y,col,1,'4 3'));
     // label at ~60% along the strut
@@ -1185,7 +1335,8 @@ function build2D(){
   const u=S.unit, mul=UNIT_PER_INCH[u];
   for(let i=0;i<v.length;i++){
     const a=v[i], b=v[(i+1)%v.length];
-    const len=Math.hypot(b.x-a.x,b.y-a.y)*mul;
+    const yA=(i%2===0)?0:(S.innerLift||0), yB=(((i+1)%v.length)%2===0)?0:(S.innerLift||0);
+    const len=Math.hypot(b.x-a.x,b.y-a.y,yA-yB)*mul;
     const ax=cx+a.x*scale, ay=cy-a.y*scale;
     const bx=cx+b.x*scale, by=cy-b.y*scale;
     const mx=(ax+bx)/2, my=(ay+by)/2;
@@ -1241,6 +1392,7 @@ function build2D(){
     'Apex Z: '+(S.height*mul).toFixed(2)+' '+u+' up',
     'Footprint: '+bw.toFixed(2)+' × '+bh.toFixed(2)+' '+u
   ];
+  if((S.innerLift||0)>0) lines.push('Valley gap: '+(S.innerLift*mul).toFixed(2)+' '+u);
   lines.forEach((txt,i)=>{
     const t=document.createElementNS(SVGNS,'text');
     t.setAttribute('x',12); t.setAttribute('y',18+i*16);
@@ -1277,6 +1429,7 @@ function init3D(){
   const wrap=$('view3d');
   try{
     renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    if(!renderer.getContext()) throw new Error('WebGL context unavailable');
   }catch(err){
     wrap.innerHTML='<div style="position:absolute;inset:0;display:flex;'
       +'align-items:center;justify-content:center;color:var(--ink-dim);'
@@ -1383,7 +1536,7 @@ function buildMesh(){
   //   world.x = px,  world.y = 0 (ground) or height (apex),  world.z = -py
   // The Z negation matches the 2D view's screen Y-flip (screenY = cy - p.y),
   // so a point's position relative to center reads the same way in both views.
-  const ground = p => new THREE.Vector3(p.x, 0, -p.y);
+  const ground = p => new THREE.Vector3(p.x, (p.kind==='inner'?(S.innerLift||0):0), -p.y);
   const apex   = new THREE.Vector3(0, S.height, 0);
 
   // base outline (flat star on the ground)
@@ -1452,20 +1605,55 @@ function buildMesh(){
   if(S.showStruts){
     tips.forEach(p=>{
       const radius=Math.hypot(p.x,p.y);
-      const len=Math.hypot(radius,S.height);                 // strut length, inches
-      const ang=Math.atan2(S.height,radius)*180/Math.PI;     // rise angle from ground
+      const riseH=p.kind==='inner'?(S.height-(S.innerLift||0)):S.height;
+      const len=Math.hypot(radius,riseH);                 // strut length, inches
+      const ang=Math.atan2(riseH,radius)*180/Math.PI;     // rise angle from ground
       const mid=apex.clone().add(ground(p)).multiplyScalar(0.5);
       addLabel(mesh, mid.x,mid.y,mid.z, (len*m).toFixed(1)+' '+u+'  ∠'+ang.toFixed(1)+'°');
     });
     // base-edge labels (tip to adjacent tip)
     for(let i=0;i<tips.length;i++){
       const a=tips[i], b=tips[(i+1)%tips.length];
-      const len=Math.hypot(a.x-b.x,a.y-b.y);
-      const mid=ground(a).add(ground(b)).multiplyScalar(0.5);
+      const ga=ground(a), gb=ground(b);
+      const len=ga.distanceTo(gb);
+      const mid=ga.clone().add(gb).multiplyScalar(0.5);
       addLabel(mesh, mid.x,mid.y-0.0,mid.z, (len*m).toFixed(1)+' '+u, '#8b98a8');
     }
   }
 
+
+  // Lifted valleys: backlight on the wall, visible through the perimeter gaps.
+  if((S.innerLift||0)>1e-8){
+    const R=Math.max(S.outer,S.inner)*1.45;
+    const glow=new THREE.Mesh(
+      new THREE.CircleGeometry(R,64),
+      new THREE.MeshBasicMaterial({color:0xffb000,transparent:true,opacity:0.92,side:THREE.DoubleSide,depthWrite:false})
+    );
+    glow.rotation.x=-Math.PI/2; glow.position.y=-0.04; mesh.add(glow);
+    const wall=new THREE.Mesh(
+      new THREE.RingGeometry(R*0.15, R*1.08, 64),
+      new THREE.MeshBasicMaterial({color:0x2a2118,transparent:true,opacity:0.55,side:THREE.DoubleSide})
+    );
+    wall.rotation.x=-Math.PI/2; wall.position.y=-0.015; mesh.add(wall);
+    tips.forEach(p=>{
+      if(p.kind!=='inner') return;
+      const w=ground(p);
+      const drop=new THREE.BufferGeometry().setFromPoints([w, new THREE.Vector3(w.x,0,w.z)]);
+      mesh.add(new THREE.Line(drop, new THREE.LineBasicMaterial({color:0xffb000})));
+      addLabel(mesh, w.x, w.y*0.5, w.z, 'gap '+(S.innerLift*m).toFixed(2)+u, '#ffb000');
+    });
+  }
+  // Solid sheet: outside face is the designed surface, thickness grows toward the wall.
+  if((S.thickness||0)>1e-8 && window.StarGeo){
+    const plain=allWorldPts().map(pt=>({x:pt.v.x,y:pt.v.y,z:pt.v.z}));
+    const tris=StarGeo.slabTriangles(plain, S.thickness);
+    const pos=[];
+    tris.forEach(t=>t.forEach(q=>pos.push(q.x,q.y,q.z)));
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+    geo.computeVertexNormals();
+    mesh.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({color:fillCol,side:THREE.DoubleSide})));
+  }
 
   scene.add(mesh);   // no group rotation — base already flat on grid
 }
@@ -1975,7 +2163,11 @@ $('btnWedge').onclick=()=>{
   doc.setTextColor(0);
 
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(140);
-  doc.text('Generated by Star Calculator - all values computed for the current design',margin,pageH-0.4);
+  doc.text('Generated by Star Calculator - all values computed for the current design',margin,pageH-0.55);
+  if(typeof materialFooter==='function'){
+    const note=materialFooter();
+    if(note){ doc.setFontSize(7.5); doc.setTextColor(20); doc.text(note,margin,pageH-0.38); }
+  }
 
   const filename=`star-calculator_${name.replace(/[^a-z0-9]+/gi,'_')}.pdf`;
   try{
@@ -2267,6 +2459,7 @@ function applyScale(k){
   S.outer=+(S.outer*k).toFixed(4);
   S.inner=+(S.inner*k).toFixed(4);
   S.height=+(S.height*k).toFixed(4);
+  if(S.innerLift) S.innerLift=+(S.innerLift*k).toFixed(4);
   const m=UNIT_PER_INCH[S.unit];
   clampSlider('outer',S.outer);   const no=$('n-outer');  if(no) no.value=(S.outer*m).toFixed(2);
   clampSlider('inner',S.inner);   const ni=$('n-inner');  if(ni) ni.value=(S.inner*m).toFixed(2);
@@ -2330,6 +2523,22 @@ function drawTemplatePiece(doc, pc, ox, oy){
   for(let i=0;i<outline.length;i++){
     const a=PG(outline[i]), b=PG(outline[(i+1)%outline.length]);
     doc.line(a[0],a[1],b[0],b[1]);
+  }
+  if(pc.extraFolds){
+    doc.setDrawColor(40,90,160);doc.setLineWidth(0.006);doc.setLineDashPattern([0.04,0.03],0);
+    pc.extraFolds.forEach(seg=>{
+      const a=PG(seg[0]), b=PG(seg[1]);
+      doc.line(a[0],a[1],b[0],b[1]);
+    });
+    doc.setLineDashPattern([],0);
+  }
+  if(pc.labels){
+    doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(30,70,140);
+    pc.labels.forEach(lb=>{
+      const a=PG(lb.p), b=PG(lb.q);
+      doc.text(lb.text,(a[0]+b[0])/2,(a[1]+b[1])/2-0.06);
+    });
+    doc.setTextColor(0);
   }
 }
 
@@ -2397,5 +2606,6 @@ $('btnTemplates').onclick=()=>{
 refresh();
 renderSaved();
 </script>
+<script src="app-extras.js"></script>
 </body>
 </html>

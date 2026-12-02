@@ -1,0 +1,33 @@
+{
+  "appId": "com.tklatt5.starcalculator",
+  "appName": "Star Calculator",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 600,
+      "backgroundColor": "#0e1116",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#0e1116"
+    },
+    "SystemBars": {
+      "insetsHandling": "native"
+    },
+    "NativePurchases": {
+      "autoFinishTransactions": true
+    }
+  }
+}
