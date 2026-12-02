@@ -521,6 +521,63 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             </div>
             <p class="struts" id="heightNote">Wall to apex is the stand-off. Tip to tip is the silhouette.</p>
             <p class="struts">Outer strut <b id="r-so">—</b> · Inner strut <b id="r-si">—</b></p>
+            <div class="field" id="freeformBox">
+              <label id="freeLabel">Freeform</label>
+              <div class="seg" id="shapePresets" role="group" aria-labelledby="freeLabel">
+                <button type="button" data-shape="regular">Regular</button>
+                <button type="button" data-shape="legs">Long legs</button>
+                <button type="button" data-shape="burst">Burst</button>
+                <button type="button" data-shape="bubble">Bubble</button>
+              </div>
+              <p class="hint-line">Long legs shifts the apex. Burst is a free teaser. Editing points is Pro on Android.</p>
+              <button class="btn" id="btnEditPts" type="button">Edit points in Top view</button>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="n-apexX">Apex X</label>
+                  <span class="num" style="grid-column:2 / -1"><input type="number" id="n-apexX" step="0.05" value="0" aria-label="Apex offset X"><span class="u">in</span></span>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="n-apexY">Apex Y</label>
+                  <span class="num" style="grid-column:2 / -1"><input type="number" id="n-apexY" step="0.05" value="0" aria-label="Apex offset Y"><span class="u">in</span></span>
+                </div>
+              </div>
+              <div id="ptEdit" hidden>
+                <p class="hint-line" id="ptEditLabel">Point</p>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-ptR">Radius</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-ptR" min="0" step="0.05" aria-label="Selected point radius"><span class="u">in</span></span>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-ptA">Angle</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-ptA" step="1" aria-label="Selected point angle"><span>°</span></span>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-ptX">X</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-ptX" step="0.05" aria-label="Selected point X"><span class="u">in</span></span>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-ptY">Y</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-ptY" step="0.05" aria-label="Selected point Y"><span class="u">in</span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="seg" role="group" aria-label="Shape helpers">
+                <button type="button" id="btnMirror">Mirror</button>
+                <button type="button" id="btnRegular">Keep regular</button>
+                <button type="button" id="btnSnap">Snap 15°</button>
+                <button type="button" id="btnResetStar">Reset</button>
+              </div>
+              <div id="shapeWarn" class="warn-box" hidden></div>
+            </div>
           </div>
 
           <div class="sheet-panel" id="panel-material" data-panel="material">
@@ -979,9 +1036,14 @@ function build2D(){
   // fit: largest extent of star -> 70% of min viewport dim
   // (use whichever radius is larger so inner>outer shapes still fit)
   const v=starVerts(S.points,S.outer,S.inner,S.rot);
-  const maxR=Math.max(S.outer,S.inner)||S.outer;
+  const free=window.StarFree && StarFree.active();
+  const maxR=free
+    ? Math.max(1, ...v.map(p=>Math.hypot(p.x-(S.apexX||0), p.y-(S.apexY||0))), 0.5)
+    : (Math.max(S.outer,S.inner)||S.outer);
   const scale=(Math.min(W,H)*0.36)/maxR;       // px per inch on screen
   const cx=W/2, cy=H/2;
+  const zx=cx+(free?(S.apexX||0):0)*scale;
+  const zy=cy-(free?(S.apexY||0):0)*scale;
 
   // --- grid (1 inch, clamped to min 8px spacing) ---
   const inchStep=S.unit==='cm'?(1/2.54):S.unit==='mm'?(10/25.4):1;
@@ -1076,24 +1138,24 @@ function build2D(){
     grp.setAttribute('tabindex','0');
     grp.setAttribute('aria-label','Point Z (raised center) — toggle for measurement');
     const hit=document.createElementNS(SVGNS,'circle');
-    hit.setAttribute('cx',cx+10); hit.setAttribute('cy',cy-10); hit.setAttribute('r','11');
+    hit.setAttribute('cx',zx+10); hit.setAttribute('cy',zy-10); hit.setAttribute('r','11');
     hit.setAttribute('fill','transparent');
     grp.appendChild(hit);
     const frz=document.createElementNS(SVGNS,'circle');
     frz.setAttribute('class','focus-ring');
-    frz.setAttribute('cx',cx+10); frz.setAttribute('cy',cy-10); frz.setAttribute('r','13');
+    frz.setAttribute('cx',zx+10); frz.setAttribute('cy',zy-10); frz.setAttribute('r','13');
     frz.setAttribute('fill','none'); frz.setAttribute('stroke','#ffb000');
     frz.setAttribute('stroke-width','2'); frz.setAttribute('stroke-dasharray','3 2');
     grp.appendChild(frz);
     const selIdx=selection.findIndex(s=>s.letter==='Z');
     if(selIdx>=0){
       const ring=document.createElementNS(SVGNS,'circle');
-      ring.setAttribute('cx',cx+10); ring.setAttribute('cy',cy-10); ring.setAttribute('r','10');
+      ring.setAttribute('cx',zx+10); ring.setAttribute('cy',zy-10); ring.setAttribute('r','10');
       ring.setAttribute('fill','none'); ring.setAttribute('stroke',selColors[selIdx]); ring.setAttribute('stroke-width','2');
       grp.appendChild(ring);
     }
     const tz=document.createElementNS(SVGNS,'text');
-    tz.setAttribute('x',cx+10); tz.setAttribute('y',cy-10);
+    tz.setAttribute('x',zx+10); tz.setAttribute('y',zy-10);
     tz.setAttribute('fill','#ffffff'); tz.setAttribute('font-size','15');
     tz.setAttribute('font-weight','bold'); tz.setAttribute('font-family','ui-monospace,monospace');
     tz.setAttribute('text-anchor','middle'); tz.setAttribute('dominant-baseline','middle');
@@ -1117,7 +1179,7 @@ function build2D(){
     const strut=Math.hypot(radius,riseH);            // true 3D strut length, inches
     const rise=Math.atan2(riseH,radius)*180/Math.PI; // rise angle from ground
     const col = i%2===0 ? '#ffb00088' : '#cfd6df66';
-    svg.appendChild(line(cx,cy,X,Y,col,1,'4 3'));
+    svg.appendChild(line(zx,zy,X,Y,col,1,'4 3'));
     // label at ~60% along the strut
     const lx=cx+(X-cx)*0.58, ly=cy+(Y-cy)*0.58;
     if(Math.hypot(X-cx,Y-cy)<48) return;
@@ -1427,7 +1489,7 @@ function buildMesh(){
   // The Z negation matches the 2D view's screen Y-flip (screenY = cy - p.y),
   // so a point's position relative to center reads the same way in both views.
   const ground = p => new THREE.Vector3(p.x, (p.kind==='inner'?(S.innerLift||0):0), -p.y);
-  const apex   = new THREE.Vector3(0, S.height, 0);
+  const apex   = new THREE.Vector3(center.x||0, S.height, -(center.y||0));
 
   // base outline (flat star on the ground)
   const basePts=tips.map(ground);
@@ -1459,7 +1521,7 @@ function buildMesh(){
 
   // vertical center post (ground center -> apex)
   const postGeo=new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(0,0,0), apex
+    new THREE.Vector3(center.x||0, 0, -(center.y||0)), apex
   ]);
   mesh.add(new THREE.Line(postGeo,new THREE.LineBasicMaterial({color:0x4493f8})));
 
@@ -2655,6 +2717,8 @@ switchView('3d');
 renderSaved();
 </script>
 <script src="app-extras.js"></script>
+<script src="freeform.js"></script>
+<script src="freeform-ui.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
