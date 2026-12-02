@@ -1,0 +1,15 @@
+import { cp, mkdir, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+
+// Capacitor serves www/. GitHub Pages keeps serving the repo root, so the
+// web files stay at the root and this script copies them into the bundle.
+await rm('www', { recursive: true, force: true });
+await mkdir('www', { recursive: true });
+await cp('index.html', 'www/index.html');
+await cp('privacy-policy.html', 'www/privacy-policy.html');
+await cp('app-extras.js', 'www/app-extras.js');
+await cp('geometry-thick.js', 'www/geometry-thick.js');
+if (!existsSync('native-bridge.js')) {
+  throw new Error('native-bridge.js is missing. Run npm run bundle:native first.');
+}
+await cp('native-bridge.js', 'www/native-bridge.js');

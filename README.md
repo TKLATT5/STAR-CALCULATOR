@@ -24,8 +24,13 @@ When printing templates, **set your printer to 100% / Actual Size** (not "Fit to
 
 ## Files
 
-- `index.html` — the entire app.
+- `index.html` — the entire app, including the Android extras it loads from `app-extras.js`.
+- `privacy-policy.html` — published with this page on GitHub Pages.
+- `android/` — Capacitor project. See `docs/PLAY_STORE.md` to build the Play Store app.
+- `docs/GEOMETRY.md` — thickness, miter, bend allowance, and lifted valleys.
+
+Opening `index.html` (or the GitHub Pages URL) is still the whole web app. No build step, no account, no payment on the web. The Android app is the same page, bundled for offline use, with a one-time Pro unlock for extra paper sizes and DXF.
 
 ## License
 
-Personal project. Use freely.
+Personal project. Use freely. Three.js and jsPDF, which are inlined in `index.html`, are MIT licensed; the notices are in the app’s About section.

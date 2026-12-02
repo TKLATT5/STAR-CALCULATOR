@@ -1,0 +1,25 @@
+node_modules/
+www/
+native-bridge.js
+secrets/
+*.jks
+*.keystore
+*.p12
+keystore.properties
+upload-keystore.base64.txt
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.idea/
+android/*.iml
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/assets/native-bridge.js
+
+.DS_Store
+*.log

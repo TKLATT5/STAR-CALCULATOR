@@ -1,0 +1,44 @@
+{
+  "name": "star-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Design raised-center 3D stars and export fabrication files. The web app is a single page; the Android app is a Capacitor wrapper with a one-time Pro unlock.",
+  "scripts": {
+    "bundle:native": "node scripts/bundle-native.mjs",
+    "sync:www": "node scripts/sync-www.mjs",
+    "cap:sync": "npm run bundle:native && npm run sync:www && cap sync android",
+    "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug",
+    "android:release": "npm run cap:sync && cd android && ./gradlew bundleRelease",
+    "assets": "python3 scripts/generate-store-assets.py && npx @capacitor/assets generate --android",
+    "keystore": "bash scripts/generate-keystore.sh",
+    "test": "node tests/geometry.test.mjs && node tests/web-android.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TKLATT5/STAR-CALCULATOR.git"
+  },
+  "license": "SEE LICENSE IN README.md",
+  "engines": {
+    "node": ">=24"
+  },
+  "bugs": {
+    "url": "https://github.com/TKLATT5/STAR-CALCULATOR/issues"
+  },
+  "homepage": "https://tklatt5.github.io/STAR-CALCULATOR/",
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@capgo/native-purchases": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^24.15.0"
+  }
+}

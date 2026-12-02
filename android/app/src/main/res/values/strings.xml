@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Star Calculator</string>
+    <string name="title_activity_main">Star Calculator</string>
+    <string name="package_name">com.tklatt5.starcalculator</string>
+    <string name="custom_url_scheme">com.tklatt5.starcalculator</string>
+</resources>
