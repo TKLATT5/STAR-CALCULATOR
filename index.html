@@ -650,6 +650,74 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                   <span class="num" style="grid-column:2 / -1"><input type="number" id="n-tabTaper" min="0" max="40" step="1" value="15" aria-label="Glue tab taper in degrees"><span>°</span></span>
                 </div>
               </div>
+              <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="craftJoinery"> Tab and slot instead of glue</label>
+              <div id="joineryBox" hidden>
+                <div class="field" style="margin-bottom:8px">
+                  <label for="joineryStyle">Lock <span id="lockBadge" class="pro-badge" hidden>PRO</span></label>
+                  <select id="joineryStyle" aria-label="Tab lock style">
+                    <option value="straight">Straight</option>
+                    <option value="bend">Bend-over</option>
+                    <option value="twist">Twist</option>
+                    <option value="barb">Barbed snap</option>
+                  </select>
+                </div>
+                <p class="hint-line" id="joinerySupport"></p>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-jCount">Tabs</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-jCount" min="0" step="1" placeholder="auto" aria-label="Tabs per seam"></span>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-jTabW">Tab width</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-jTabW" min="0" step="0.05" placeholder="auto" aria-label="Tab width"><span class="u">in</span></span>
+                  </div>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-jTabL">Tab length</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-jTabL" min="0" step="0.05" placeholder="auto" aria-label="Tab length"><span class="u">in</span></span>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:8px">
+                  <label for="joineryFit">Fit</label>
+                  <select id="joineryFit" aria-label="Slot clearance">
+                    <option value="press">Press fit</option>
+                    <option value="snug">Snug</option>
+                    <option value="loose">Loose</option>
+                  </select>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-kerf">Kerf <span id="kerfBadge" class="pro-badge" hidden>PRO</span></label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-kerf" min="0" step="0.05" value="0" aria-label="Kerf"><span class="u">in</span></span>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:8px">
+                  <label for="joineryProcess">Cutter <span id="reliefBadge" class="pro-badge" hidden>PRO</span></label>
+                  <select id="joineryProcess" aria-label="Laser or router">
+                    <option value="laser">Laser — no dogbone</option>
+                    <option value="router">CNC router</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:8px">
+                  <label for="joineryRelief">Corner relief</label>
+                  <select id="joineryRelief" aria-label="Slot corner relief">
+                    <option value="dogbone">Dogbone</option>
+                    <option value="tbone">T-bone</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
+                <div class="ctrl-row">
+                  <div class="ctrl-line">
+                    <label for="n-bit">Bit</label>
+                    <span class="num" style="grid-column:2 / -1"><input type="number" id="n-bit" min="0" step="0.01" value="0.125" aria-label="Router bit diameter"><span class="u">in</span></span>
+                  </div>
+                </div>
+                <p class="hint-line">Angle-aware slots follow the dihedral. <span id="angleBadge" class="pro-badge" hidden>PRO</span></p>
+                <p class="hint-line" id="joineryNote"></p>
+              </div>
               <button class="btn" id="btnTrace" type="button">Print trace template</button>
               <button class="btn" id="btnHand" type="button">No-printer measurement sheet</button>
               <button class="btn" id="btnFlute" type="button">Flute direction <span id="fluteBadge" class="pro-badge" hidden>PRO</span></button>
@@ -1040,6 +1108,26 @@ function build2D(){
   const maxR=Math.max(S.outer,S.inner)||S.outer;
   const scale=(Math.min(W,H)*0.36)/maxR;       // px per inch on screen
   const cx=W/2, cy=H/2;
+  const occupied=[];
+  function fits(x,y,text,size){
+    const w=Math.max(14, String(text).length*size*0.62), h=size+4;
+    const box={x:x-w/2,y:y-h/2,w:w,h:h};
+    for(let i=0;i<occupied.length;i++){
+      const o=occupied[i];
+      if(box.x<o.x+o.w+3 && box.x+box.w+3>o.x && box.y<o.y+o.h+3 && box.y+box.h+3>o.y) return false;
+    }
+    occupied.push(box);
+    return true;
+  }
+  function plate(x,y,w,h){
+    const r=document.createElementNS(SVGNS,'rect');
+    const light=document.documentElement.dataset.theme==='light';
+    r.setAttribute('x',x); r.setAttribute('y',y);
+    r.setAttribute('width',w); r.setAttribute('height',h);
+    r.setAttribute('rx','3');
+    r.setAttribute('fill', light?'#fffdf8':'#10151e');
+    svg.appendChild(r);
+  }
 
   // --- grid (1 inch, clamped to min 8px spacing) ---
   const inchStep=S.unit==='cm'?(1/2.54):S.unit==='mm'?(10/25.4):1;
@@ -1121,6 +1209,7 @@ function build2D(){
     t.setAttribute('dominant-baseline','middle');
     t.textContent=letter;
     grp.appendChild(t);
+    occupied.push({x:X+ox-11,y:Y-oy-11,w:22,h:22});
     const _act=()=>{ toggleSelect({letter}); build2D(); };
     grp.addEventListener('click',_act);
     grp.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _act(); } });
@@ -1157,6 +1246,7 @@ function build2D(){
     tz.setAttribute('text-anchor','middle'); tz.setAttribute('dominant-baseline','middle');
     tz.textContent='Z';
     grp.appendChild(tz);
+    occupied.push({x:cx-2,y:cy-22,w:24,h:24});
     const _actZ=()=>{ toggleSelect({letter:'Z'}); build2D(); };
     grp.addEventListener('click',_actZ);
     grp.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); _actZ(); } });
@@ -1179,6 +1269,8 @@ function build2D(){
     // label at ~60% along the strut
     const lx=cx+(X-cx)*0.58, ly=cy+(Y-cy)*0.58;
     if(Math.hypot(X-cx,Y-cy)<48) return;
+    const strutText=(strut*m0).toFixed(2)+' '+u0;
+    if(!fits(lx,ly,strutText,9)) return;
     const t1=document.createElementNS(SVGNS,'text');
     t1.setAttribute('x',lx); t1.setAttribute('y',ly-6);
     t1.setAttribute('fill', i%2===0?'#ffb000':'#aab4c0'); t1.setAttribute('font-size','8.5');
@@ -1202,16 +1294,19 @@ function build2D(){
     const ax=cx+a.x*scale, ay=cy-a.y*scale;
     const bx=cx+b.x*scale, by=cy-b.y*scale;
     const mx=(ax+bx)/2, my=(ay+by)/2;
-    if(Math.hypot(bx-ax,by-ay)<36) continue;
+    if(Math.hypot(bx-ax,by-ay)<(Math.min(W,H)<520?72:48)) continue;
     // offset label outward from the star center along the edge midpoint direction
     const ex=mx-cx, ey=my-cy, el=Math.hypot(ex,ey)||1;
-    const lx=mx+(ex/el)*12, ly=my+(ey/el)*12;
+    const lx=mx+(ex/el)*16, ly=my+(ey/el)*16;
+    const edgeText=len.toFixed(2);
+    if(!fits(lx,ly,edgeText,9)) continue;
+    plate(lx-edgeText.length*3.2, ly-8, edgeText.length*6.4, 12);
     const t=document.createElementNS(SVGNS,'text');
     t.setAttribute('x',lx); t.setAttribute('y',ly);
     t.setAttribute('fill','#7d8a9a'); t.setAttribute('font-size','9');
     t.setAttribute('font-family','ui-monospace,monospace');
     t.setAttribute('text-anchor','middle'); t.setAttribute('dominant-baseline','middle');
-    t.textContent=len.toFixed(2);
+    t.textContent=edgeText;
     svg.appendChild(t);
   }
 
@@ -1226,28 +1321,33 @@ function build2D(){
   svg.appendChild(line(bx0,dimY,bx1,dimY,'#4493f8',1));
   svg.appendChild(line(bx0,dimY-5,bx0,dimY+5,'#4493f8',1));
   svg.appendChild(line(bx1,dimY-5,bx1,dimY+5,'#4493f8',1));
+  const wText='W '+bw.toFixed(2)+' '+u;
+  plate((bx0+bx1)/2-wText.length*3.4, dimY+2, wText.length*6.8, 16);
   const wLabel=document.createElementNS(SVGNS,'text');
   wLabel.setAttribute('x',(bx0+bx1)/2); wLabel.setAttribute('y',dimY+14);
   wLabel.setAttribute('fill','#4493f8'); wLabel.setAttribute('font-size','11');
   wLabel.setAttribute('font-family','ui-monospace,monospace'); wLabel.setAttribute('font-weight','bold');
   wLabel.setAttribute('text-anchor','middle');
-  wLabel.textContent='W '+bw.toFixed(2)+' '+u;
+  wLabel.textContent=wText;
   svg.appendChild(wLabel);
   // height dimension line to the left of the shape
   const dimX=bx0-22;
   svg.appendChild(line(dimX,by0,dimX,by1,'#4493f8',1));
   svg.appendChild(line(dimX-5,by0,dimX+5,by0,'#4493f8',1));
   svg.appendChild(line(dimX-5,by1,dimX+5,by1,'#4493f8',1));
+  const hText='H '+bh.toFixed(2)+' '+u;
+  plate(dimX-16, (by0+by1)/2-hText.length*3.4, 16, hText.length*6.8);
   const hLabel=document.createElementNS(SVGNS,'text');
   hLabel.setAttribute('x',dimX-8); hLabel.setAttribute('y',(by0+by1)/2);
   hLabel.setAttribute('fill','#4493f8'); hLabel.setAttribute('font-size','11');
   hLabel.setAttribute('font-family','ui-monospace,monospace'); hLabel.setAttribute('font-weight','bold');
   hLabel.setAttribute('text-anchor','middle'); hLabel.setAttribute('dominant-baseline','middle');
   hLabel.setAttribute('transform','rotate(-90 '+(dimX-8)+' '+((by0+by1)/2)+')');
-  hLabel.textContent='H '+bh.toFixed(2)+' '+u;
+  hLabel.textContent=hText;
   svg.appendChild(hLabel);
 
-  // --- corner readout: radii + apex height (footprint summary) ---
+  // The corner readout duplicates the chips and covers the star on a phone.
+  if(Math.min(W,H)>=640){
   const summary=document.createElementNS(SVGNS,'g');
   const lines=[
     'Outer R: '+(S.outer*mul).toFixed(2)+' '+u,
@@ -1266,6 +1366,7 @@ function build2D(){
     summary.appendChild(t);
   });
   svg.appendChild(summary);
+  }
 
   wrap.appendChild(svg);
 }
@@ -2476,7 +2577,8 @@ function packPieces(pieces, SW, SH, gut){
   const pages=[];
   const place=(pg,o,it)=>pg.placed.push({x:pg.x,y:pg.y,w:o.w,h:o.h,rot:o.rot,
                                          kind:it.kind,i:it.i,nw:it.nw,nh:it.nh,
-                                         outline:it.outline,fold:it.fold});
+                                         outline:it.outline,fold:it.fold,
+                                         slots:it.slots,joineryFolds:it.joineryFolds,joineryLabels:it.joineryLabels});
   // shelf-pack upright pieces, tallest first
   const items=ortho.map(p=>({...p})).sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h));
   const newPage=()=>{ const pg={placed:[],x:0,y:0,shelfH:0}; pages.push(pg); return pg; };
@@ -2509,7 +2611,8 @@ function packPieces(pieces, SW, SH, gut){
     const x=(SW-p.diag.w)/2, y=(SH-p.diag.h)/2;
     pages.push({placed:[{x,y,w:p.diag.w,h:p.diag.h,rot:p.diag.deg,
                          kind:p.kind,i:p.i,nw:p.nw,nh:p.nh,
-                         outline:p.outline,fold:p.fold}]});
+                         outline:p.outline,fold:p.fold,
+                         slots:p.slots,joineryFolds:p.joineryFolds,joineryLabels:p.joineryLabels}]});
   });
   return { pages, oversize: oversize>0, diagonalUsed: diag.length>0 };
 }
@@ -2619,6 +2722,30 @@ function drawTemplatePiece(doc, pc, ox, oy){
     });
     doc.setTextColor(0);
   }
+  if(pc.slots){
+    doc.setDrawColor(0);doc.setLineWidth(0.014);doc.setLineDashPattern([],0);
+    pc.slots.forEach(loop=>{
+      for(let i=0;i<loop.length;i++){
+        const a=PG(loop[i]), b=PG(loop[(i+1)%loop.length]);
+        doc.line(a[0],a[1],b[0],b[1]);
+      }
+    });
+  }
+  if(pc.joineryFolds){
+    doc.setDrawColor(20,90,40);doc.setLineWidth(0.008);doc.setLineDashPattern([0.05,0.04],0);
+    pc.joineryFolds.forEach(seg=>{
+      const a=PG(seg[0]), b=PG(seg[1]);
+      doc.line(a[0],a[1],b[0],b[1]);
+    });
+    doc.setLineDashPattern([],0);
+  }
+  if(pc.joineryLabels){
+    doc.setFont('helvetica','bold');doc.setFontSize(6);doc.setTextColor(0);
+    pc.joineryLabels.forEach(lb=>{
+      const a=PG(lb);
+      doc.text(lb.text,a[0],a[1],{align:'center'});
+    });
+  }
 }
 
 $('btnTemplates').onclick=()=>{
@@ -2692,6 +2819,8 @@ renderSaved();
 <script src="materials-ui.js"></script>
 <script src="craft.js"></script>
 <script src="craft-ui.js"></script>
+<script src="joinery.js"></script>
+<script src="joinery-ui.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

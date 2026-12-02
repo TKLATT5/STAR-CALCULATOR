@@ -61,14 +61,15 @@
     const sz = pieceSizesInches();
     const raw = pieceListInches(sz).filter((p) => p.kind === 'kite' && p.outline && p.outline.length >= 3);
     const labels = StarCraft.labelKites(raw.length);
-    const tabsOn = $('craftTabs') && $('craftTabs').checked;
+    const joineryOn = $('craftJoinery') && $('craftJoinery').checked;
+    const tabsOn = $('craftTabs') && $('craftTabs').checked && !joineryOn;
     const scoresOn = $('craftScore') && $('craftScore').checked;
     const widthIn = tabInches();
     const taper = taperDeg();
     const offset = scoresOn ? StarCraft.scoreOffsetInches(S.thickness || 0) : 0;
     const valleyDist = scoresOn ? Math.max(offset, 0.06) : 0;
     const kites = raw.map((pc, i) => {
-      const outline = copyPts(pc.outline);
+      const outline = copyPts(pc.baseOutline || pc.outline);
       const lab = labels[i] || labels[0];
       const fold0 = pc.fold ? copyPts(pc.fold) : (sz.kiteFold ? copyPts(sz.kiteFold) : null);
       const fold = scoresOn && fold0 ? StarCraft.scoreShift(fold0, outline, offset) : (scoresOn ? fold0 : null);
@@ -79,7 +80,7 @@
           if (seg) valleys.push(seg);
         });
       }
-      let cut = outline;
+      let cut = joineryOn && pc.baseOutline ? copyPts(pc.outline) : outline;
       let tab = null;
       if (tabsOn && outline.length >= 4) {
         tab = StarCraft.glueTab(outline, lab.tabEdge, widthIn, Math.max(0.35, widthIn * 0.75), taper);
@@ -89,7 +90,9 @@
       return {
         kind: 'kite', i: i + 1, w: box.w, h: box.h,
         outline: cut, base: outline, fold: fold, valleys: valleys,
-        tab: tab, label: lab, rot: 0, large: box.w >= 1.15 && box.h >= 1.45
+        tab: tab, label: lab, rot: 0, large: box.w >= 1.15 && box.h >= 1.45,
+        slots: pc.slots || null, joineryFolds: pc.joineryFolds || null,
+        joineryLabels: pc.joineryLabels || null, joineryRole: pc.joineryRole || null
       };
     });
     const braces = pieceListInches(sz).filter((p) => p.kind === 'brace' && p.outline && p.outline.length >= 3).map((pc, i) => {
@@ -227,6 +230,36 @@
       const b = PG(cut[(i + 1) % cut.length]);
       doc.line(a[0], a[1], b[0], b[1]);
     }
+    if (panel.slots) {
+      doc.setDrawColor(0);
+      doc.setLineWidth(0.014);
+      doc.setLineDashPattern([], 0);
+      panel.slots.forEach((loop) => {
+        for (let i = 0; i < loop.length; i++) {
+          const a = PG(loop[i]);
+          const b = PG(loop[(i + 1) % loop.length]);
+          doc.line(a[0], a[1], b[0], b[1]);
+        }
+      });
+    }
+    if (panel.joineryFolds) {
+      doc.setDrawColor(20, 90, 40);
+      doc.setLineDashPattern([0.05, 0.04], 0);
+      panel.joineryFolds.forEach((seg) => {
+        const a = PG(seg[0]);
+        const b = PG(seg[1]);
+        doc.line(a[0], a[1], b[0], b[1]);
+      });
+      doc.setLineDashPattern([], 0);
+    }
+    if (panel.joineryLabels) {
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(0);
+      panel.joineryLabels.forEach((lb) => {
+        const at = PG(lb);
+        commit(doc, lb.text, at[0], at[1], 6, 'center', null);
+      });
+    }
     if (opts.scores && panel.fold && panel.fold.length >= 2) {
       doc.setDrawColor(20, 90, 40);
       doc.setLineWidth(0.012);
@@ -297,6 +330,7 @@
         ];
         edges.forEach((e) => {
           if (!e.text) return;
+          if (panel.slots && (e.i === 0 || e.i === 1)) return;
           const a = base[e.i], b = base[(e.i + 1) % base.length];
           if (Math.hypot(b.x - a.x, b.y - a.y) < 0.45) return;
           const n = StarCraft.outwardNormal(base, e.i);
@@ -349,7 +383,9 @@
       : 'Solid lines are cuts. Turn on score lines to print mountain and valley scores.');
     intro.push('The black arrow points at the outer tip.'
       + (fluteOn ? ' The orange arrow is the flute; run the corrugation with that arrow.' : ''));
-    intro.push('Each seam has one glue tab. The letter on the tab matches the letter on the next kite.');
+    intro.push(kites.some((p) => p.slots)
+      ? 'Tabs and slots replace glue. The letter on a tab matches the slot it enters.'
+      : 'Each seam has one glue tab. The letter on the tab matches the letter on the next kite.');
     const braces = panels.filter((p) => p.kind === 'brace');
     if (braces.length) {
       intro.push('Braces B' + braces[0].i + ' through B' + braces[braces.length - 1].i + ' use base B to D and sit under that kite’s ridge.');
@@ -359,6 +395,11 @@
     const rows = kites.map((p) => {
       const next = (p.i % kites.length) + 1;
       const prev = ((p.i + kites.length - 2) % kites.length) + 1;
+      if (p.slots) {
+        const how = p.joineryRole && p.joineryRole.flagged ? 'flagged open'
+          : (p.joineryRole && p.joineryRole.forced ? 'bend-over close' : (p.joineryRole && p.joineryRole.style) || 'straight');
+        return 'K' + p.i + ' tab ' + p.label.tabLetter + ' into K' + next + ' slot ' + p.label.tabLetter + ' (' + how + ')';
+      }
       return 'K' + p.i + '  tab ' + p.label.tabLetter + ' to K' + next
         + '    receives ' + p.label.receiveLetter + ' from K' + prev;
     });
@@ -527,7 +568,8 @@
   function assemblyPdf() {
     if (!need('craftAssembly', 'The assembly guide is part of Star Calculator Pro.')) return;
     const n = S.points;
-    const steps = StarCraft.assemblySteps(n);
+    const joineryOn = $('craftJoinery') && $('craftJoinery').checked && window.StarJoineryUI;
+    const steps = joineryOn ? StarJoineryUI.steps(n) : StarCraft.assemblySteps(n);
     const labels = StarCraft.labelKites(n);
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'in', format: 'letter' });
@@ -552,7 +594,8 @@
     doc.text('Close the shell in this order. Each diagram is one seam.', 0.55, 0.78);
     let y = 2.6;
     steps.forEach((line, i) => {
-      const glue = i >= 2 && i < 2 + n;
+      const seamAt = joineryOn ? 1 : 2;
+      const glue = i >= seamAt && i < seamAt + n;
       const block = glue ? 0.72 : 0.42;
       if (y + block > 10.35) { doc.addPage(); y = 0.6; }
       doc.setFont('helvetica', 'bold');
@@ -562,7 +605,7 @@
       doc.setFontSize(10);
       doc.text(doc.splitTextToSize(line, 7.2), 0.9, y);
       if (glue) {
-        const k = labels[i - 2];
+        const k = labels[i - seamAt];
         const next = (k.index % n) + 1;
         drawJoin(doc, 0.9, y + 0.14, 'K' + k.index, 'K' + next, k.tabLetter);
       }
