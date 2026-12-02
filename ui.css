@@ -156,12 +156,13 @@ button { cursor: pointer; }
   content: ""; width: 36px; height: 4px; border-radius: 4px; background: var(--line);
 }
 .sheet-tabs {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-  padding: 4px 10px 8px;
+  display: flex; gap: 4px; overflow-x: auto;
+  padding: 4px 8px 8px;
 }
 .sheet-tabs button {
+  flex: 1 0 auto; min-width: 0; padding: 0 8px;
   min-height: 44px; border-radius: 10px; border: 0;
-  background: transparent; color: var(--ink-dim); font-weight: 650; font-size: 13px;
+  background: transparent; color: var(--ink-dim); font-weight: 650; font-size: 12px;
 }
 .sheet-tabs button.on { background: var(--accent); color: var(--accent-ink); }
 .sheet-tabs button.on .pro-badge { background: var(--accent-ink); color: var(--accent); }
@@ -214,8 +215,18 @@ input[type=number], select, input[type=text] {
 .num input[type=number] { width: 72px; min-height: 0; padding: 0; border: 0; background: transparent; }
 select:focus, input:focus { border-color: var(--accent); outline: none; }
 .hint-line { color: var(--ink-dim); font-size: 13px; margin: 0 0 12px; }
-.struts { margin: 4px 0 12px; color: var(--ink-dim); font-size: 14px; }
+.struts { margin: 4px 0 12px; color: var(--ink-dim); font-size: 14px; line-height: 1.4; }
 .struts b { color: var(--ink); font-family: var(--mono); font-weight: 650; }
+.measure-h {
+  margin: 14px 0 4px; font-size: 12px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-dim); font-weight: 750;
+}
+.measure-row {
+  display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+  min-height: 36px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.measure-row b { font-family: var(--mono); font-weight: 650; text-align: right; }
+.hint { max-width: 68%; }
 .hint {
   position: absolute; left: 12px; right: 68px; bottom: 40px; z-index: 4;
   margin: 0; font-size: 12px; line-height: 1.35; color: var(--ink-dim);

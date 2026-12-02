@@ -838,6 +838,7 @@
     setBox('n-radius', effectiveRadius(), 3);
     clampSlider('thick', S.thickness || 0);
     clampSlider('lift', S.innerLift || 0);
+    if ($('lift')) $('lift').max = String(Math.max(parseFloat($('lift').max) || 0, S.height || 0));
     clampSlider('radius', effectiveRadius());
     const kf = $('kfactor'); if (kf && document.activeElement !== kf) kf.value = S.kFactor;
     $('joint-bend').classList.toggle('on', S.joint !== 'miter');
@@ -948,6 +949,7 @@
     if ((S.innerLift || 0) < 0) S.innerLift = 0;
     _refreshMaterial.apply(this, arguments);
     try { syncMaterialControls(); } catch (err) { console.error(err); }
+    try { if (typeof renderMeasurements === 'function') renderMeasurements(); } catch (err) { console.error(err); }
   };
 
   const savedPaper = localStorage.getItem(PAPER_KEY);

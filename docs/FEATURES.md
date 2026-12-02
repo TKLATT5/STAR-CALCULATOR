@@ -1,0 +1,69 @@
+# Feature checklist
+
+This is the parity list for the current Star Calculator. Each item from the original page (the commit before the Android and thickness work) and from the version after that work is marked present, and the place it lives now is named.
+
+Rotation is the one control taken off the screen on purpose. The stored value is still there, and the default is still 0 degrees, which is what the templates and DXF assume.
+
+## Original design screen
+
+| Item | Status | Where |
+| --- | --- | --- |
+| Point count, slider and exact number | Present | Shape |
+| Outer radius, slider and exact number | Present | Shape, and the Outer R chip |
+| Inner radius, slider and exact number | Present | Shape |
+| Lock inner/outer ratio | Present | Shape, the lock button on the inner radius |
+| Total height, tip to tip, sets the outer radius | Present | Shape, the Tip to tip field, and the Tip to tip chip |
+| Rotation | Removed from the UI | Still stored on a saved design. Default remains 0°, and the math still uses that value. |
+| Units: inches, centimeters, millimeters | Present | Settings |
+| Apex height, slider and exact number | Present | Shape, and the Apex chip |
+| Fill and stroke colors | Present | Settings |
+| Project name | Present | Export |
+| Outer strut length | Present | Shape, and Measure → Struts |
+| Inner strut length | Present | Shape, and Measure → Struts |
+| Apex readout | Present | Apex chip, Shape note, and Measure |
+| 2D view | Present | 3D / 2D buttons on the preview |
+| 3D view, orbit and zoom | Present | Same buttons. Drag orbits, pinch or the wheel zooms. Top and the reset button set the camera. |
+| Full screen | Present | The frame button on the preview |
+| Click a point for a distance or an angle | Present | Click a letter on the star. The panel is the same point inspector. |
+| 2D strut lengths and rise angles | Present | Drawn on the 2D view when the line is long enough to read. Always listed under Measure → Struts. |
+| 2D edge lengths | Present | Drawn on the 2D view when the edge is long enough. Always listed under Measure → Edges. |
+| 2D footprint width and height | Present | Dimension lines on the 2D view, and Measure → Size |
+| 3D strut and edge labels on the model | Relocated | Those labels covered the star. The same lengths are in Measure, and on the 2D view when they fit. |
+| Saved designs: save, load, delete | Present | Presets. Rename was added later and is there too. |
+| Worksheet PDF | Present | Export → Print worksheet |
+| SVG of the star | Present | Export → Export SVG |
+| PNG of the star | Present | Export → Export PNG |
+| Letter 1:1 templates | Present | Export → Print 1:1 templates |
+| Fit readout and resize suggestion | Present | Export, above the template button |
+
+## After thickness, lift, and Android
+
+| Item | Status | Where |
+| --- | --- | --- |
+| Paper sizes Letter, A4, Tabloid, A3 | Present | Export. Letter stays free. The others are marked Pro on Android. |
+| DXF, true units | Present | Export → Export DXF |
+| Pro purchase, restore, pending and failed states | Present | The Pro dialog, from Unlock Pro on Android |
+| Thickness, slider and exact number | Present | Material |
+| Sheet-metal gauge preset | Present | Material |
+| Bend or miter | Present | Material |
+| Inside bend radius, and “radius matches thickness” | Present | Material, shown for a bend |
+| K-factor | Present | Material, with a short explanation of what it changes |
+| Valley lift, slider and exact number | Present | Lift. The Gap chip appears when lift is above zero. |
+| Ridge bend or bevel readout | Present | Ridge chip when a thickness is set, and Measure → Angles |
+| Bend deduction | Present | Material result card, and Measure → Angles when a bend is in use |
+| Material note on the worksheet and templates | Present | Printed when thickness or lift is in use |
+| About, licenses, privacy policy | Present | The i button on the preview |
+| 3D star lying on a measured grid | Present | Design. Squares are 1 in, 1 cm, or 10 mm. |
+| Theme, accent color | Present | Settings |
+| Named presets, including older saves | Present | Presets |
+
+## Added with this pass
+
+| Item | Status | Where |
+| --- | --- | --- |
+| Tip to tip as a chip over the model | Present | Preview |
+| Overall height including sheet thickness | Present | “With sheet” chip, the Shape note, and Measure → Size. This is the distance from the back of the material to the outside apex. It appears only when thickness is above zero. |
+| Valley lift called out next to total height | Present | Shape note, Gap chip, and Measure → Size |
+| One measurements list | Present | Measure tab |
+
+The geometry, the rounding, and the 1:1 template scale are unchanged. A default design still produces the same DXF and the same letter and worksheet PDFs as before.
