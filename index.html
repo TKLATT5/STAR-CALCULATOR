@@ -728,6 +728,52 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             <button class="btn" id="btnSVG" type="button">Export SVG</button>
             <button class="btn" id="btnPNG" type="button">Export PNG</button>
             <button class="btn" id="btnDXF" type="button">Export DXF</button>
+            <div class="field" style="margin-top:12px">
+              <label>Shop files <span id="shopBadge" class="pro-badge" hidden>PRO</span></label>
+              <p class="hint-line">Layered DXF and SVG for a laser or CNC. The buttons above stay the simple exports.</p>
+              <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="shopKerfOn"> Offset cuts by the kerf (outward on parts, inward on holes)</label>
+              <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="shopReliefOn"> Bend reliefs at score ends (sheet metal)</label>
+              <div class="field" style="margin-bottom:8px">
+                <label for="shopStock">Sheet</label>
+                <select id="shopStock" aria-label="Stock sheet">
+                  <option value="4x8">4 × 8 ft</option>
+                  <option value="24x12">24 × 12 in</option>
+                  <option value="laser">600 × 400 mm laser bed</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="shopW">Width</label>
+                  <span class="num" style="grid-column:2 / -1"><input type="number" id="shopW" min="1" step="1" value="24" aria-label="Custom sheet width"><span class="u">in</span></span>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="shopH">Height</label>
+                  <span class="num" style="grid-column:2 / -1"><input type="number" id="shopH" min="1" step="1" value="12" aria-label="Custom sheet height"><span class="u">in</span></span>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="shopGap">Spacing</label>
+                  <span class="num" style="grid-column:2 / -1"><input type="number" id="shopGap" min="0" step="0.05" value="0.25" aria-label="Part spacing"><span class="u">in</span></span>
+                </div>
+              </div>
+              <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="shopRotate" checked> Allow rotation</label>
+              <p class="hint-line" id="shopUsage"></p>
+              <button class="btn" id="btnShopDxf" type="button">Layered DXF</button>
+              <button class="btn" id="btnShopSvg" type="button">Layered SVG</button>
+              <button class="btn" id="btnWide" type="button">Wide-format 1:1 PDF</button>
+              <button class="btn" id="btnTile" type="button">Tiled Letter / A4 PDF</button>
+              <div class="field" style="margin-top:8px">
+                <label for="tilePaper">Tile paper</label>
+                <select id="tilePaper" aria-label="Tile paper">
+                  <option value="letter">Letter</option>
+                  <option value="a4">A4</option>
+                </select>
+              </div>
+            </div>
             <p class="hint-line" id="proNote"></p>
             <button class="btn" id="btnPro" type="button" hidden>Unlock Pro</button>
           </div>
@@ -1109,6 +1155,15 @@ function build2D(){
   const scale=(Math.min(W,H)*0.36)/maxR;       // px per inch on screen
   const cx=W/2, cy=H/2;
   const occupied=[];
+  function pointInPoly(poly,pt){
+    let c=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const a=poly[i], b=poly[j];
+      const den=(b.y-a.y)||1e-12;
+      if(((a.y>pt.y)!==(b.y>pt.y)) && (pt.x<(b.x-a.x)*(pt.y-a.y)/den+a.x)) c=!c;
+    }
+    return c;
+  }
   function fits(x,y,text,size){
     const w=Math.max(14, String(text).length*size*0.62), h=size+4;
     const box={x:x-w/2,y:y-h/2,w:w,h:h};
@@ -1297,8 +1352,12 @@ function build2D(){
     if(Math.hypot(bx-ax,by-ay)<(Math.min(W,H)<520?72:48)) continue;
     // offset label outward from the star center along the edge midpoint direction
     const ex=mx-cx, ey=my-cy, el=Math.hypot(ex,ey)||1;
-    const lx=mx+(ex/el)*16, ly=my+(ey/el)*16;
+    const lx=mx+(ex/el)*22, ly=my+(ey/el)*22;
     const edgeText=len.toFixed(2);
+    const screenPoly=v.map(p=>({x:cx+p.x*scale,y:cy-p.y*scale}));
+    const towardX=cx-lx, towardY=cy-ly, towardL=Math.hypot(towardX,towardY)||1;
+    const innerPt={x:lx+towardX/towardL*10, y:ly+towardY/towardL*10};
+    if(pointInPoly(screenPoly,{x:lx,y:ly})||pointInPoly(screenPoly,innerPt)) continue;
     if(!fits(lx,ly,edgeText,9)) continue;
     plate(lx-edgeText.length*3.2, ly-8, edgeText.length*6.4, 12);
     const t=document.createElementNS(SVGNS,'text');
@@ -2821,6 +2880,8 @@ renderSaved();
 <script src="craft-ui.js"></script>
 <script src="joinery.js"></script>
 <script src="joinery-ui.js"></script>
+<script src="shop-export.js"></script>
+<script src="shop-ui.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
