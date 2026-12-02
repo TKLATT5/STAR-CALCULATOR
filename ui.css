@@ -94,24 +94,29 @@ button { cursor: pointer; }
     radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%),
     var(--bg-2);
 }
-#view2d, #view3d { position: absolute; inset: 0; }
+#view2d, #view3d { position: absolute; left: 0; right: 0; bottom: 0; top: 44px; }
 #view3d canvas, #view2d svg { width: 100%; height: 100%; display: block; touch-action: none; }
 #view2d { touch-action: manipulation; }
 
 .chips {
-  position: absolute; top: 12px; left: 12px; z-index: 5;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-  max-width: min(220px, 48%);
-  pointer-events: none;
+  position: absolute; top: 8px; left: 8px; right: 108px; z-index: 5;
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px;
+  max-width: none;
+  overflow-x: auto;
+  pointer-events: auto;
+  scrollbar-width: none;
 }
+.chips::-webkit-scrollbar { display: none; }
 .chip {
   pointer-events: none;
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  flex: 0 0 auto;
   background: color-mix(in srgb, var(--panel) 92%, transparent);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 13px; color: var(--ink-dim);
+  padding: 3px 8px;
+  font-size: 12px; color: var(--ink-dim);
+  white-space: nowrap;
   box-shadow: 0 4px 16px rgba(0,0,0,.18);
 }
 .chip b { color: var(--ink); font-family: var(--mono); font-weight: 650; font-size: 13px; }
@@ -239,11 +244,11 @@ select:focus, input:focus { border-color: var(--accent); outline: none; }
 .warn-box p { margin: 0 0 8px; }
 #customMat label { display: block; margin-top: 8px; font-weight: 650; }
 #savedCustoms .btn { margin-top: 6px; }
-.hint { max-width: 68%; }
-.hint {
-  position: absolute; left: 12px; right: 68px; bottom: 40px; z-index: 4;
-  margin: 0; font-size: 12px; line-height: 1.35; color: var(--ink-dim);
-  pointer-events: none;
+.sheet .hint {
+  position: static; left: auto; right: auto; bottom: auto; max-width: none;
+  margin: 0; padding: 0 12px 4px;
+  font-size: 12px; line-height: 1.35; color: var(--ink-dim);
+  pointer-events: none; text-align: left;
 }
 .more { margin-top: 8px; }
 .more summary { cursor: pointer; color: var(--ink-dim); font-weight: 650; min-height: 44px; display: flex; align-items: center; }

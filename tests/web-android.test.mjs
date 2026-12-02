@@ -405,7 +405,39 @@ async function testAndroidFree(browser, url) {
   assert(locked.pro === false, 'free Android tier started unlocked');
   assert(locked.buy === false, 'Unlock Pro was hidden');
   assert(/PRO/.test(locked.dxf), 'DXF was not marked Pro: ' + locked.dxf);
-  assert(/Letter templates are free/.test(locked.note), locked.note);
+  assert(/Letter templates, score lines, glue tabs, and the ruler sheet are free/.test(locked.note), locked.note);
+  assert(/flute direction/.test(locked.note), locked.note);
+  const craft = await page.evaluate(() => {
+    document.getElementById('craftScore').checked = true;
+    let trace = '';
+    const Orig = window.jspdf.jsPDF;
+    window.jspdf.jsPDF = function (...args) {
+      const doc = new Orig(...args);
+      doc.save = function () { trace = doc.output(); };
+      return doc;
+    };
+    document.getElementById('btnTrace').click();
+    const traceToast = document.getElementById('toast').textContent;
+    document.getElementById('btnFlute').click();
+    const fluteOpen = document.getElementById('proDialog').classList.contains('open');
+    document.getElementById('proClose').click();
+    document.getElementById('btnAssembly').click();
+    const assemblyOpen = document.getElementById('proDialog').classList.contains('open');
+    window.jspdf.jsPDF = Orig;
+    return {
+      trace: trace.length,
+      square: /1\.00 in square/.test(trace),
+      traceToast,
+      fluteOpen,
+      assemblyOpen,
+      fluteBadge: document.getElementById('fluteBadge').hidden,
+      assemblyBadge: document.getElementById('assemblyBadge').hidden
+    };
+  });
+  assert(craft.square, 'free Android trace template did not draw the scale square: ' + craft.traceToast);
+  assert(craft.fluteOpen, 'flute direction did not ask for Pro');
+  assert(craft.assemblyOpen, 'assembly guide did not ask for Pro');
+  assert(craft.fluteBadge === false && craft.assemblyBadge === false, 'Pro badges hidden');
 
   await page.select('#paper', 'a4');
   const reverted = await page.evaluate(() => ({
