@@ -69,3 +69,20 @@ Rotation is the one control taken off the screen on purpose. The stored value is
 | One measurements list | Present | Measure tab |
 
 The geometry, the rounding, and the 1:1 template scale are unchanged. A default design still produces the same DXF and the same letter and worksheet PDFs as before.
+
+## Cardboard and craft
+
+These controls sit on Export, under the shop template. They stay off until checked, and the shop template button is unchanged.
+
+| Item | Status | Where |
+| --- | --- | --- |
+| Score lines, dashed mountain and dash-dot valley, with a legend | Present | Export, “Score lines”. Free. |
+| Score shifted inside the panel on thick board | Present | Same checkbox, when thickness is at least 0.02 in. The note is on the edge-key page. |
+| Glue tabs, one per seam, width and taper | Present | Export, “Glue tabs”. Free. |
+| Edge letters so A meets A, panel numbers, outer-tip arrow | Present | Trace template and its edge-key page. Free. |
+| 1.00 in square on every trace page | Present | Trace template. Print at 100%. |
+| Ruler and protractor sheet, compass for copying a length | Present | Export, “No-printer measurement sheet”. Free. |
+| Flute arrow and the cross-flute warning | Present | On the trace template when scoring is on, and Export → Flute direction. Pro on Android. |
+| Assembly guide with a diagram for each seam | Present | Export → Assembly guide. Pro on Android. |
+
+`PRO_FEATURES` in `app-extras.js` is where those gates are flipped. `craftBasics` false keeps the free tools free. `craftFlute` and `craftAssembly` true makes those two Pro.

@@ -457,7 +457,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           <button id="btnAbout" type="button" aria-label="About Star Calculator">i</button>
         </div>
         <div class="grid-note" id="gridNote">Grid 1 in</div>
-        <div class="hint" id="hint">The star lies on the grid · drag to orbit · pinch to zoom</div>
         <div id="ptInfo" style="display:none">
           <div class="modal-head">
             <b id="pi-title" style="color:var(--accent)">POINT</b>
@@ -471,6 +470,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     <div class="dock">
       <section class="sheet" id="sheet" aria-label="Controls">
         <div class="sheet-handle" id="sheetHandle" role="separator" aria-orientation="horizontal" aria-label="Drag to resize controls"></div>
+        <p class="hint" id="hint">The star lies on the grid · drag to orbit · pinch to zoom</p>
         <div class="sheet-tabs" role="tablist">
           <button type="button" class="on" role="tab" data-sheet="shape" aria-selected="true">Shape</button>
           <button type="button" role="tab" data-sheet="material" aria-selected="false">Material <span id="materialBadge" class="pro-badge" hidden>PRO</span></button>
@@ -633,6 +633,29 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             <div class="fit-status" id="fitStatus" aria-live="polite">Checking fit…</div>
             <div class="fit-rec" id="fitRec" style="display:none"></div>
             <button class="btn primary" id="btnTemplates" type="button">Print 1:1 templates</button>
+            <div class="field" style="margin-top:12px">
+              <label id="craftLabel">Cardboard and craft</label>
+              <p class="hint-line">Off by default, so the shop template above stays unchanged. Trace pages add a 1.00 in square, edge letters, and — when scoring is on — a dashed mountain line and a dash-dot valley line.</p>
+              <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="craftScore"> Score lines (mountain and valley)</label>
+              <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="craftTabs"> Glue tabs on every seam</label>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="n-tabW">Tab width</label>
+                  <span class="num" style="grid-column:2 / -1"><input type="number" id="n-tabW" min="0.15" step="0.05" value="0.60" aria-label="Glue tab width"><span class="u">in</span></span>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <div class="ctrl-line">
+                  <label for="n-tabTaper">Tab taper</label>
+                  <span class="num" style="grid-column:2 / -1"><input type="number" id="n-tabTaper" min="0" max="40" step="1" value="15" aria-label="Glue tab taper in degrees"><span>°</span></span>
+                </div>
+              </div>
+              <button class="btn" id="btnTrace" type="button">Print trace template</button>
+              <button class="btn" id="btnHand" type="button">No-printer measurement sheet</button>
+              <button class="btn" id="btnFlute" type="button">Flute direction <span id="fluteBadge" class="pro-badge" hidden>PRO</span></button>
+              <button class="btn" id="btnAssembly" type="button">Assembly guide <span id="assemblyBadge" class="pro-badge" hidden>PRO</span></button>
+              <p class="hint-line" id="fluteNote"></p>
+            </div>
             <button class="btn" id="btnWedge" type="button">Print worksheet</button>
             <button class="btn" id="btnSVG" type="button">Export SVG</button>
             <button class="btn" id="btnPNG" type="button">Export PNG</button>
@@ -739,8 +762,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <li>A4, Tabloid, and A3 true-scale templates</li>
       <li>DXF export for CNC and laser cutting</li>
       <li>Sheet thickness, miters or bends, and lifted valleys</li>
+      <li>Corrugated flute direction and the assembly guide</li>
     </ul>
-    <p>Design, the 3D preview, the worksheet, SVG, PNG, and Letter templates stay free.</p>
+    <p>Design, the 3D preview, the worksheet, SVG, PNG, Letter templates, score lines, glue tabs, and the ruler sheet stay free.</p>
     <p id="proPrice">One-time purchase through Google Play.</p>
     <p id="proStatus" role="status"></p>
     <button class="btn primary" id="btnBuy" type="button">Unlock Pro</button>
@@ -2666,6 +2690,8 @@ renderSaved();
 <script src="app-extras.js"></script>
 <script src="materials.js"></script>
 <script src="materials-ui.js"></script>
+<script src="craft.js"></script>
+<script src="craft-ui.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

@@ -40,7 +40,12 @@
     return !!(ent && ent.productId === PRODUCT_ID && ent.active === true);
   }
   // Flip a flag to false to move that feature into the free tier.
-  const PRO_FEATURES = { extraPaper: true, dxf: true, material: true };
+  // craftBasics false keeps score lines, labels, glue tabs, and the hand
+  // sheet free. Flip craftFlute or craftAssembly to false to make those free too.
+  const PRO_FEATURES = {
+    extraPaper: true, dxf: true, material: true,
+    craftBasics: false, craftFlute: true, craftAssembly: true
+  };
   function featureUnlocked(name) {
     if (!PRO_FEATURES[name]) return true;
     return hasPro();
@@ -345,11 +350,11 @@
     }
     if (note) {
       if (!android) {
-        note.textContent = 'This web version includes every paper size, DXF, sheet thickness, and lifted valleys. The Android app unlocks those with a one-time Pro purchase. Payments stay in Google Play, not on this page.';
+        note.textContent = 'This web version includes every paper size, DXF, sheet thickness, lifted valleys, and the cardboard tools. The Android app unlocks the Pro items with a one-time purchase. Payments stay in Google Play, not on this page.';
       } else if (pro) {
         note.textContent = 'Pro is unlocked on this device.';
       } else {
-        note.textContent = 'Letter templates are free. A4, Tabloid, A3, DXF, thickness, and lifted valleys unlock with Pro.';
+        note.textContent = 'Letter templates, score lines, glue tabs, and the ruler sheet are free. A4, Tabloid, A3, DXF, thickness, lifted valleys, flute direction, and the assembly guide unlock with Pro.';
       }
     }
   }
@@ -975,6 +980,7 @@
     if (window.__starReady) window.__starReady();
   });
 
+  window.openPro = openPro;
   window.StarExtras = {
     ready: readyPromise,
     PAPERS,
