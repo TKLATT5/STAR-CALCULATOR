@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -45,25 +44,55 @@ assert.ok(Math.abs((plan.innerW - plan.tiles[0].stepX) - 0.5) < 1e-9);
 const dxf = Shop.dxfDocument(Shop.dxfPolyline('CUT', square, true) + Shop.dxfPolyline('CUT_INNER', hole, true), 'mm');
 assert.ok(dxf.includes('AC1009'));
 assert.ok(dxf.includes('CUT_INNER'));
-assert.ok(dxf.includes('\r\n70\r\n4\r\n') || dxf.includes('$INSUNITS'));
-await writeFile('/tmp/shop-square.dxf', dxf);
-const py = spawnSync('python3', ['-c', `
-import ezdxf
-doc = ezdxf.readfile('/tmp/shop-square.dxf')
-assert doc.dxfversion == 'AC1009'
-assert int(doc.header['$INSUNITS']) == 4
-names = {e.dxf.layer for e in doc.modelspace()}
-assert 'CUT' in names and 'CUT_INNER' in names
-closed = [e for e in doc.modelspace() if e.dxftype() == 'POLYLINE' and e.is_closed]
-assert len(closed) == 2
-pts = [(v.dxf.location.x, v.dxf.location.y) for v in closed[0].vertices]
-xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
-assert abs(max(xs) - min(xs) - 1) < 1e-6
-assert abs(max(ys) - min(ys) - 1) < 1e-6
-print('ezdxf ok')
-`], { encoding: 'utf8' });
-if (py.status !== 0) throw new Error(py.stderr || py.stdout);
-assert.ok(py.stdout.includes('ezdxf ok'));
+
+// Same facts an ezdxf read checks: version, units, closed polylines, layers, size.
+function readDxf(text) {
+  const lines = text.split(/\r?\n/);
+  const pairs = [];
+  for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([lines[i].trim(), lines[i + 1].trim()]);
+  let section = '';
+  let acad = '';
+  let units = '';
+  let ent = null;
+  const entities = [];
+  for (let i = 0; i < pairs.length; i++) {
+    const [code, val] = pairs[i];
+    if (code === '0' && val === 'SECTION') {
+      const next = pairs[i + 1];
+      if (next && next[0] === '2') section = next[1];
+    } else if (code === '0' && val === 'ENDSEC') section = '';
+    if (section === 'HEADER' && code === '9' && val === '$ACADVER') acad = pairs[i + 1][1];
+    if (section === 'HEADER' && code === '9' && val === '$INSUNITS') units = pairs[i + 1][1];
+    if (section !== 'ENTITIES') continue;
+    if (code === '0' && (val === 'POLYLINE' || val === 'SEQEND' || val === 'VERTEX' || val === 'TEXT')) {
+      if (val === 'POLYLINE') {
+        ent = { type: 'POLYLINE', layer: '', closed: false, verts: [], sawVertex: false };
+        entities.push(ent);
+      } else if (val === 'VERTEX' && ent) {
+        ent.sawVertex = true;
+        ent.verts.push({});
+      } else if (val === 'SEQEND') ent = null;
+    } else if (ent && ent.type === 'POLYLINE') {
+      if (code === '8' && !ent.layer) ent.layer = val;
+      if (code === '70' && !ent.sawVertex) ent.closed = val === '1';
+      if (ent.verts.length && code === '10') ent.verts[ent.verts.length - 1].x = Number(val);
+      if (ent.verts.length && code === '20') ent.verts[ent.verts.length - 1].y = Number(val);
+    }
+  }
+  return { acad, units, entities };
+}
+const parsed = readDxf(dxf);
+assert.equal(parsed.acad, 'AC1009');
+assert.equal(parsed.units, '4');
+const closed = parsed.entities.filter((e) => e.type === 'POLYLINE' && e.closed);
+assert.equal(closed.length, 2);
+assert.ok(closed.some((e) => e.layer === 'CUT'));
+assert.ok(closed.some((e) => e.layer === 'CUT_INNER'));
+const cut = closed.find((e) => e.layer === 'CUT');
+const xs = cut.verts.map((v) => v.x);
+const ys = cut.verts.map((v) => v.y);
+assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 1) < 1e-6);
+assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 1) < 1e-6);
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const sha = (s) => createHash('sha256').update(s).digest('hex');

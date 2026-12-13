@@ -58,7 +58,10 @@
     const name = ($('projectName') && $('projectName').value.trim()) || 'Untitled Star';
     const mat = window.StarMaterials && StarMaterials.get(S.materialId);
     const len = (v) => (isFinite(v) ? (v * (UNIT_PER_INCH[S.unit] || 1)).toFixed(2) + ' ' + S.unit : '—');
-    const date = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const date = now.getFullYear() + '-'
+      + String(now.getMonth() + 1).padStart(2, '0') + '-'
+      + String(now.getDate()).padStart(2, '0');
     return [
       name + '  ·  ' + S.points + '-point  ·  ' + (mat ? mat.name : 'no material'),
       'outer ' + len(S.outer) + '  ·  apex ' + len(S.height) + '  ·  thickness ' + len(S.thickness || 0),
@@ -130,20 +133,28 @@
     doc.line(0.4, 0.78, pageW - 0.4, 0.78);
     doc.setTextColor(0);
   }
-  function stroke(doc, pts, color, dash) {
+  // Dash is set first, then the stroke color, then the line. jsPDF keeps the
+  // previous color space (a gray "0 G") if the color is written before the dash,
+  // which painted every other mountain score black.
+  function stroke(doc, pts, color, dash, width) {
     if (!pts || pts.length < 2) return;
+    doc.setLineWidth(width || 0.012);
+    doc.setLineDashPattern(dash && dash.length ? dash : [], 0);
     doc.setDrawColor(color[0], color[1], color[2]);
-    doc.setLineDashPattern(dash || [], 0);
-    for (let i = 0; i < pts.length - 1; i++) doc.line(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+    for (let i = 0; i < pts.length - 1; i++) {
+      doc.setDrawColor(color[0], color[1], color[2]);
+      doc.line(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+    }
     doc.setLineDashPattern([], 0);
+    doc.setDrawColor(0, 0, 0);
   }
   function pageGeom(doc, geom, map) {
     const cut = geom.outline.map(map);
     stroke(doc, cut.concat([cut[0]]), [0, 0, 0], null);
     geom.holes.forEach((h) => { const q = h.map(map); stroke(doc, q.concat([q[0]]), [160, 0, 160], null); });
     geom.reliefs.forEach((h) => { const q = h.map(map); stroke(doc, q.concat([q[0]]), [160, 0, 160], null); });
-    geom.mountain.forEach((seg) => stroke(doc, seg.map(map), [0, 130, 40], [0.08, 0.05]));
-    geom.valley.forEach((seg) => stroke(doc, seg.map(map), [0, 80, 180], [0.1, 0.04, 0.02, 0.04]));
+    geom.mountain.forEach((seg) => stroke(doc, seg.map(map), [20, 140, 50], [0.08, 0.05], 0.016));
+    geom.valley.forEach((seg) => stroke(doc, seg.map(map), [20, 80, 180], [0.1, 0.04, 0.02, 0.04], 0.012));
   }
   function widePdf() {
     if (!need('shopWide', 'Wide-format printing is part of Star Calculator Pro.')) return;
@@ -202,21 +213,24 @@
       drawTitle(doc, title(i + 1, full.tiles.length, pack.label + '  ·  tile ' + (tile.col + 1) + ',' + (tile.row + 1)), pageW);
       const ox = margin, oy = titleH + 0.15;
       const win = { x: tile.x, y: tile.y, w: tile.w, h: tile.h };
-      function mapSeg(a, b, color, dash) {
+      function mapSeg(a, b, color, dash, width) {
         const hit = StarShop.clipLine(a, b, win);
         if (!hit) return;
+        doc.setLineWidth(width || 0.012);
+        doc.setLineDashPattern(dash && dash.length ? dash : [], 0);
         doc.setDrawColor(color[0], color[1], color[2]);
-        doc.setLineDashPattern(dash || [], 0);
         doc.line(ox + hit[0].x - tile.x, oy + hit[0].y - tile.y, ox + hit[1].x - tile.x, oy + hit[1].y - tile.y);
       }
       geoms.forEach((g) => {
         const loops = [g.outline].concat(g.holes, g.reliefs);
         loops.forEach((loop, li) => {
           const color = li === 0 ? [0, 0, 0] : [160, 0, 160];
-          for (let k = 0; k < loop.length; k++) mapSeg(loop[k], loop[(k + 1) % loop.length], color, null);
+          for (let k = 0; k < loop.length; k++) mapSeg(loop[k], loop[(k + 1) % loop.length], color, null, 0.014);
         });
-        g.mountain.forEach((seg) => mapSeg(seg[0], seg[1], [0, 130, 40], [0.08, 0.05]));
-        g.valley.forEach((seg) => mapSeg(seg[0], seg[1], [0, 80, 180], [0.1, 0.04, 0.02, 0.04]));
+        g.mountain.forEach((seg) => mapSeg(seg[0], seg[1], [20, 140, 50], [0.08, 0.05], 0.016));
+        g.valley.forEach((seg) => mapSeg(seg[0], seg[1], [20, 80, 180], [0.1, 0.04, 0.02, 0.04], 0.012));
+        doc.setLineDashPattern([], 0);
+        doc.setDrawColor(0, 0, 0);
       });
       doc.setLineDashPattern([], 0);
       doc.setDrawColor(180);
