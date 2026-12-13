@@ -99,3 +99,16 @@ Off until the Export checkbox is on, so the shop template and DXF stay unchanged
 | Angle-aware slot width from the valley dihedral | Present | Same panel. Pro on Android. |
 | Closing seam | Present | A straight or twist tab on the last seam becomes a bend-over when the sheet can fold. A rigid sheet flags that seam in the assembly guide. |
 | Matching letters | Present | Trace template and the edge key. A tab and its slot share a letter. |
+
+## Shop files
+
+The original DXF and SVG buttons are unchanged. The shop block under them is the layered export.
+
+| Item | Status | Where |
+| --- | --- | --- |
+| R12 DXF and SVG with CUT, CUT_INNER, SCORE_MOUNTAIN, SCORE_VALLEY, ENGRAVE, REFERENCE | Present | Export → Layered DXF / Layered SVG. Pro on Android. |
+| Kerf offset on the cut, outward on parts and inward on holes | Present | “Offset cuts by the kerf”. Uses the kerf field. Pro. |
+| Bend reliefs from the sheet thickness | Present | “Bend reliefs”. Sheet metal only. Pro. |
+| Nesting on 4×8 ft, 24×12 in, a 600×400 mm bed, or a custom sheet | Present | Sheet menu. Reports sheets and how much of the stock is used. Pro. |
+| One-page 1:1 PDF, and Letter/A4 tiles with overlap, crop marks, and a tile map | Present | Wide-format PDF and Tiled PDF. Pro. |
+| Title block | Present | Every shop sheet: name, points, size, material, thickness, 1:1, units, date, page. |

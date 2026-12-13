@@ -261,26 +261,28 @@
       });
     }
     if (opts.scores && panel.fold && panel.fold.length >= 2) {
-      doc.setDrawColor(20, 90, 40);
-      doc.setLineWidth(0.012);
+      doc.setLineWidth(0.016);
       doc.setLineDashPattern([0.08, 0.05], 0);
+      doc.setDrawColor(20, 140, 50);
       const a = PG(panel.fold[0]);
       const b = PG(panel.fold[1]);
       doc.line(a[0], a[1], b[0], b[1]);
       doc.setLineDashPattern([], 0);
+      doc.setDrawColor(0, 0, 0);
     }
     if (opts.scores && panel.valleys) {
-      doc.setDrawColor(30, 70, 160);
-      doc.setLineWidth(0.01);
+      doc.setLineWidth(0.012);
       doc.setLineDashPattern([0.1, 0.03, 0.02, 0.03], 0);
+      doc.setDrawColor(20, 80, 180);
       panel.valleys.forEach((seg) => {
         const a = PG(seg[0]);
         const b = PG(seg[1]);
         doc.line(a[0], a[1], b[0], b[1]);
       });
       doc.setLineDashPattern([], 0);
+      doc.setDrawColor(0, 0, 0);
     }
-    doc.setDrawColor(0);
+    doc.setDrawColor(0, 0, 0);
 
     const base = panel.base;
     if (panel.kind === 'kite' && base.length >= 4) {
@@ -289,10 +291,14 @@
       cx /= base.length;
       cy /= base.length;
       const tip = base[3];
-      const from = PG({ x: cx + (tip.x - cx) * 0.62, y: cy + (tip.y - cy) * 0.62 });
-      const to = PG({ x: cx + (tip.x - cx) * 0.9, y: cy + (tip.y - cy) * 0.9 });
+      const rdx = tip.x - cx, rdy = tip.y - cy;
+      const rl = Math.hypot(rdx, rdy) || 1;
+      const px = -rdy / rl * 0.14, py = rdx / rl * 0.14;
+      const from = PG({ x: cx + rdx * 0.62 + px, y: cy + rdy * 0.62 + py });
+      const to = PG({ x: cx + rdx * 0.9 + px, y: cy + rdy * 0.9 + py });
       doc.setLineWidth(0.008);
-      doc.setDrawColor(40);
+      doc.setLineDashPattern([], 0);
+      doc.setDrawColor(40, 40, 40);
       drawArrow(doc, from[0], from[1], to[0], to[1]);
       if (opts.flute && panel.fold && panel.fold.length >= 2) {
         const a = panel.fold[0], b = panel.fold[1];
